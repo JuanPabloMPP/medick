@@ -1,0 +1,422 @@
+<!-- HEADER: Glassmorphic Floating Header -->
+<header class="fixed top-0 w-full z-50 backdrop-blur-xl bg-white/80 border-b border-surface-container-highest/60 transition-all duration-300">
+  <div class="max-w-7xl mx-auto h-20 px-margin md:px-margin-desktop flex items-center justify-between gap-space-lg">
+    <div class="flex items-center gap-10">
+      <div routerLink="/" class="flex items-center gap-2.5 cursor-pointer group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white shadow-md shadow-secondary/20 transition-transform duration-300 group-hover:scale-105">
+          <span class="material-symbols-outlined text-[24px]">local_hospital</span>
+        </div>
+        <span class="font-headline-md text-primary font-extrabold tracking-tight">Medick<span class="text-secondary">.</span></span>
+      </div>
+      <nav class="hidden lg:flex items-center gap-1 bg-surface-container-low/70 p-1.5 rounded-full border border-surface-container-highest/40">
+        <a routerLink="/" aria-current="page" class="px-4 py-1.5 rounded-full bg-white text-primary font-label-md text-label-md font-bold shadow-sm transition-all duration-200">Inicio</a>
+        <a routerLink="/agenda" class="px-4 py-1.5 rounded-full text-on-surface-variant font-label-md text-label-md hover:text-primary hover:bg-white/60 transition-all duration-200 cursor-pointer">Agenda</a>
+        <a href="#especialidades" class="px-4 py-1.5 rounded-full text-on-surface-variant font-label-md text-label-md hover:text-primary hover:bg-white/60 transition-all duration-200">Especialistas</a>
+        <a routerLink="/login" class="px-4 py-1.5 rounded-full text-on-surface-variant font-label-md text-label-md hover:text-primary hover:bg-white/60 transition-all duration-200 cursor-pointer">Portal Paciente</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-emerald-800 text-label-sm font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Servicios 24/7 Operativos
+      </div>
+      <button aria-label="Notificaciones" class="relative p-2.5 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-all duration-300 transform active:scale-95">
+        <span class="material-symbols-outlined text-[22px]">notifications</span>
+        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-secondary rounded-full ring-2 ring-white"></span>
+      </button>
+      <a routerLink="/agenda" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-container text-white font-label-md text-label-md shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 transform transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+        <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+        <span>Reservar Cita</span>
+      </a>
+      <!-- Conditional Auth Button / User Profile -->
+      @if (!authService.isLoggedIn()) {
+        <a routerLink="/login" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 hover:border-primary bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md font-bold transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer shadow-xs">
+          <span class="material-symbols-outlined text-[18px]">account_circle</span>
+          <span>Iniciar Sesión</span>
+        </a>
+      } @else {
+        <div class="flex items-center gap-2 pl-2 border-l border-surface-container-highest/80">
+          <div routerLink="/dashboard" class="flex items-center gap-2 cursor-pointer group" title="Ir al Dashboard">
+            <img [src]="authService.displayAvatar()" class="w-9 h-9 rounded-full object-cover ring-2 ring-secondary/30 ring-offset-2 transition-transform duration-200 group-hover:scale-105" alt="Perfil Usuario" />
+            <div class="hidden sm:flex flex-col text-left">
+              <span class="text-xs font-bold text-primary leading-tight">{{ authService.displayName() }}</span>
+              <span class="text-[10px] text-secondary font-medium">{{ authService.displayRole() }}</span>
+            </div>
+          </div>
+          <button (click)="authService.logout()" class="p-1.5 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-all ml-1 cursor-pointer" title="Cerrar Sesión">
+            <span class="material-symbols-outlined text-[18px]">logout</span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="w-full pt-20">
+  <!-- HERO SECTION: Spacious, Visual & Airy -->
+  <section class="relative w-full overflow-hidden pt-12 pb-24 lg:pt-16 lg:pb-32">
+    <!-- Ambient organic light gradients -->
+    <div class="absolute top-10 left-1/4 w-[500px] h-[500px] rounded-full bg-secondary-fixed/30 blur-[130px] -z-10 pointer-events-none"></div>
+    <div class="absolute top-40 right-10 w-[450px] h-[450px] rounded-full bg-primary-fixed/30 blur-[140px] -z-10 pointer-events-none"></div>
+    <div class="max-w-7xl mx-auto px-margin md:px-margin-desktop">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <!-- Punchy Minimal Copy -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur border border-surface-container-highest text-secondary shadow-xs">
+            <span class="material-symbols-outlined text-[18px]">verified</span>
+            <span class="font-label-sm uppercase tracking-wider font-bold">Salud digital sin fricción</span>
+          </div>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-primary tracking-tight leading-[1.12]">
+            Medicina de alta precisión, <span class="bg-gradient-to-r from-secondary to-primary-container bg-clip-text text-transparent">al instante.</span>
+          </h1>
+          <p class="text-base sm:text-lg text-on-surface-variant font-normal leading-relaxed max-w-xl">
+            Conectamos especialistas certificados, diagnósticos con IA y expedientes interoperables en una experiencia médica transparente, rápida y cercana.
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button routerLink="/agenda" class="h-12 px-7 rounded-full bg-primary text-white font-label-md font-semibold flex items-center gap-2.5 shadow-lg shadow-primary/25 hover:bg-primary-container hover:shadow-xl hover:shadow-primary/30 transform transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0">
+              <span class="material-symbols-outlined text-[20px]">calendar_today</span>
+              Agendar Turno Digital
+            </button>
+            <button routerLink="/agenda" class="h-12 px-6 rounded-full bg-white text-primary border border-surface-container-highest/80 font-label-md font-semibold flex items-center gap-2 hover:bg-surface-container-low shadow-xs transform transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0">
+              <span class="material-symbols-outlined text-[20px] text-secondary">videocam</span>
+              Telemedicina Inmediata
+            </button>
+          </div>
+          <!-- Micro Metric Pills -->
+          <div class="flex items-center gap-8 pt-4 border-t border-surface-container-highest/70">
+            <div>
+              <div class="text-2xl font-extrabold text-primary">+45k</div>
+              <div class="text-xs text-on-surface-variant font-medium">Pacientes activos</div>
+            </div>
+            <div class="w-px h-8 bg-surface-container-highest"></div>
+            <div>
+              <div class="text-2xl font-extrabold text-secondary">99.4%</div>
+              <div class="text-xs text-on-surface-variant font-medium">Índice de satisfacción</div>
+            </div>
+            <div class="w-px h-8 bg-surface-container-highest"></div>
+            <div>
+              <div class="text-2xl font-extrabold text-primary-container">&lt;10 min</div>
+              <div class="text-xs text-on-surface-variant font-medium">Espera promedio</div>
+            </div>
+          </div>
+        </div>
+        <!-- High-End Photography with Floating Frosted Telemetry Cards -->
+        <div class="lg:col-span-6 relative flex justify-center lg:justify-end">
+          <div class="relative w-full max-w-lg">
+            <!-- Glow under frame -->
+            <div class="absolute -inset-2 bg-gradient-to-tr from-secondary/20 via-primary-fixed/30 to-secondary-fixed/40 rounded-[2.5rem] blur-xl opacity-70"></div>
+            <div class="relative rounded-[2rem] overflow-hidden bg-white shadow-2xl border border-white/60">
+              <img alt="Médica líder sonriente con tablet digital en entorno clínico moderno" class="w-full h-[470px] object-cover object-top hover:scale-105 transition-transform duration-700 ease-out" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACxHRfKsxJ64SZIkn0QrH0U60HrlK4M1XIqPwiNQF1XJ29YuDgGrD1dVpMlp3x3okr36NoNq9bESzhM9MSOc5ZlqkwuObLEHw-VOiXaLuZWzePtoS1R7g7xC3XoxMqGy2mu4YvXdiTJohz0b475GdWOxeMf6bCPCv5uMXBAZAnKAUh_-pjSJTwo4IlG6W8BQgmWzd0CW-kLHPdB0BhV387Z5HqfUtXsmseL7Rk7Qg0"/>
+              <div class="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent pointer-events-none"></div>
+              <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white text-xs px-3 py-2 rounded-xl bg-primary/40 backdrop-blur-md border border-white/20">
+                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Dras. &amp; Especialistas en servicio</span>
+                <span class="font-bold">Campus San Rafael</span>
+              </div>
+            </div>
+            <!-- Floating Frosted Telemetry 1: Doctor Status -->
+            <div class="absolute -top-4 -left-6 bg-white/85 backdrop-blur-md px-4 py-3 rounded-2xl shadow-xl border border-white/70 flex items-center gap-3 transform hover:-translate-y-1 transition-all duration-300">
+              <div class="w-10 h-10 rounded-xl bg-secondary-container/60 flex items-center justify-center text-secondary">
+                <span class="material-symbols-outlined text-[22px]">stethoscope</span>
+              </div>
+              <div>
+                <div class="font-label-md text-on-surface font-bold text-xs">Atención Activa</div>
+                <div class="text-[11px] text-secondary font-medium">120+ Médicos online</div>
+              </div>
+            </div>
+            <!-- Floating Frosted Telemetry 2: Vital Signs Check -->
+            <div class="absolute -bottom-6 -left-4 bg-white/90 backdrop-blur-md px-4 py-3 rounded-2xl shadow-xl border border-white/70 flex items-center gap-3 transform hover:-translate-y-1 transition-all duration-300">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/50 flex items-center justify-center text-emerald-600">
+                <span class="material-symbols-outlined text-[22px]">vital_signs</span>
+              </div>
+              <div>
+                <div class="font-label-md text-on-surface font-bold text-xs">Monitoreo Remoto</div>
+                <div class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Interconexión HL7 FHIR
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUICK SEARCH INTERFACE: Streamlined Floating Pill Bar -->
+  <section class="relative z-20 -mt-10 max-w-6xl mx-auto w-full px-margin md:px-margin-desktop mb-20">
+    <div class="bg-white/95 backdrop-blur-lg rounded-3xl shadow-[0_12px_40px_rgba(0,53,74,0.08)] border border-surface-container-highest/60 p-4 sm:p-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
+        <!-- Field 1: Especialidad -->
+        <div class="relative bg-surface-container-low/60 hover:bg-surface-container-low rounded-2xl px-4 py-2.5 border border-transparent hover:border-surface-container-highest transition-all duration-200">
+          <label class="text-[10px] uppercase font-bold text-on-surface-variant block tracking-wider">Especialidad</label>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="material-symbols-outlined text-secondary text-[20px]">medical_services</span>
+            <select [ngModel]="selectedSpec()" (ngModelChange)="selectedSpec.set($event)" class="w-full bg-transparent border-0 p-0 text-sm font-semibold text-primary focus:ring-0 cursor-pointer">
+              <option value="Cardiología Clínica">Cardiología Clínica</option>
+              <option value="Pediatría Integral">Pediatría Integral</option>
+              <option value="Traumatología">Traumatología</option>
+              <option value="Neurología">Neurología</option>
+              <option value="Oftalmología">Oftalmología</option>
+              <option value="Ginecología">Ginecología</option>
+            </select>
+          </div>
+        </div>
+        <!-- Field 2: Sede / Modalidad -->
+        <div class="relative bg-surface-container-low/60 hover:bg-surface-container-low rounded-2xl px-4 py-2.5 border border-transparent hover:border-surface-container-highest transition-all duration-200">
+          <label class="text-[10px] uppercase font-bold text-on-surface-variant block tracking-wider">Campus / Modalidad</label>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="material-symbols-outlined text-secondary text-[20px]">location_on</span>
+            <select [ngModel]="selectedCampus()" (ngModelChange)="selectedCampus.set($event)" class="w-full bg-transparent border-0 p-0 text-sm font-semibold text-primary focus:ring-0 cursor-pointer">
+              <option value="Campus Principal">Campus Principal</option>
+              <option value="Torre Quirúrgica Norte">Torre Quirúrgica Norte</option>
+              <option value="Teleconsulta Virtual">Teleconsulta Virtual</option>
+            </select>
+          </div>
+        </div>
+        <!-- Field 3: Fecha -->
+        <div class="relative bg-surface-container-low/60 hover:bg-surface-container-low rounded-2xl px-4 py-2.5 border border-transparent hover:border-surface-container-highest transition-all duration-200">
+          <label class="text-[10px] uppercase font-bold text-on-surface-variant block tracking-wider">Fecha Deseada</label>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="material-symbols-outlined text-secondary text-[20px]">event</span>
+            <input [ngModel]="selectedDate()" (ngModelChange)="selectedDate.set($event)" class="w-full bg-transparent border-0 p-0 text-sm font-semibold text-primary focus:ring-0 cursor-pointer" type="date"/>
+          </div>
+        </div>
+        <!-- Action Button with scale-105 & glow hover -->
+        <div>
+          <button (click)="onSearch()" class="w-full h-12 rounded-2xl bg-secondary hover:bg-secondary/90 text-white font-label-md font-bold flex items-center justify-center gap-2 shadow-lg shadow-secondary/30 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-secondary/40 active:scale-95">
+            <span class="material-symbols-outlined text-[20px]">search</span>
+            <span>Buscar Turnos</span>
+          </button>
+        </div>
+      </div>
+      <!-- Feedback Toast -->
+      @if (showFeedback()) {
+        <div class="mt-3 p-3 rounded-xl bg-secondary-container/40 border border-secondary/20 text-on-secondary-container flex items-center justify-between text-xs font-semibold animate-fade-in">
+          <span class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px] text-secondary">check_circle</span>
+            {{ feedbackMessage() }}
+          </span>
+          <button (click)="closeFeedback()" class="text-on-secondary-container hover:opacity-75 cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- SPECIALTIES: Clean, Low-Text, Crisp Icon Cards -->
+  <section id="especialidades" class="w-full py-16">
+    <div class="max-w-7xl mx-auto px-margin md:px-margin-desktop">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+        <div>
+          <span class="text-secondary font-bold text-xs uppercase tracking-wider">Especialidades</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight mt-1">Cuidado clínico enfocado</h2>
+        </div>
+        <a routerLink="/agenda" class="inline-flex items-center gap-1.5 text-sm font-bold text-secondary hover:text-primary transition-colors group">
+          <span>Explorar todas</span>
+          <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <!-- Cardiología -->
+        <div class="group bg-white rounded-3xl p-5 border border-surface-container-highest/60 hover:border-secondary/40 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mb-3 group-hover:bg-red-500 group-hover:text-white transition-colors duration-300 shadow-sm">
+            <span class="material-symbols-outlined text-[28px]">cardiology</span>
+          </div>
+          <h3 class="font-bold text-sm text-primary mb-1">Cardiología</h3>
+          <span class="text-[11px] text-on-surface-variant font-medium">18 médicos</span>
+        </div>
+        <!-- Pediatría -->
+        <div class="group bg-white rounded-3xl p-5 border border-surface-container-highest/60 hover:border-secondary/40 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mb-3 group-hover:bg-amber-500 group-hover:text-white transition-colors duration-300 shadow-sm">
+            <span class="material-symbols-outlined text-[28px]">child_care</span>
+          </div>
+          <h3 class="font-bold text-sm text-primary mb-1">Pediatría</h3>
+          <span class="text-[11px] text-on-surface-variant font-medium">12 médicos</span>
+        </div>
+        <!-- Traumatología -->
+        <div class="group bg-white rounded-3xl p-5 border border-surface-container-highest/60 hover:border-secondary/40 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3 group-hover:bg-sky-600 group-hover:text-white transition-colors duration-300 shadow-sm">
+            <span class="material-symbols-outlined text-[28px]">orthopedics</span>
+          </div>
+          <h3 class="font-bold text-sm text-primary mb-1">Traumatología</h3>
+          <span class="text-[11px] text-on-surface-variant font-medium">15 médicos</span>
+        </div>
+        <!-- Neurología -->
+        <div class="group bg-white rounded-3xl p-5 border border-surface-container-highest/60 hover:border-secondary/40 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3 group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300 shadow-sm">
+            <span class="material-symbols-outlined text-[28px]">neurology</span>
+          </div>
+          <h3 class="font-bold text-sm text-primary mb-1">Neurología</h3>
+          <span class="text-[11px] text-on-surface-variant font-medium">9 médicos</span>
+        </div>
+        <!-- Oftalmología -->
+        <div class="group bg-white rounded-3xl p-5 border border-surface-container-highest/60 hover:border-secondary/40 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-3 group-hover:bg-teal-600 group-hover:text-white transition-colors duration-300 shadow-sm">
+            <span class="material-symbols-outlined text-[28px]">visibility</span>
+          </div>
+          <h3 class="font-bold text-sm text-primary mb-1">Oftalmología</h3>
+          <span class="text-[11px] text-on-surface-variant font-medium">8 médicos</span>
+        </div>
+        <!-- Maternidad -->
+        <div class="group bg-white rounded-3xl p-5 border border-surface-container-highest/60 hover:border-secondary/40 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mb-3 group-hover:bg-rose-500 group-hover:text-white transition-colors duration-300 shadow-sm">
+            <span class="material-symbols-outlined text-[28px]">pregnant_woman</span>
+          </div>
+          <h3 class="font-bold text-sm text-primary mb-1">Ginecología</h3>
+          <span class="text-[11px] text-on-surface-variant font-medium">14 médicos</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISUAL FEATURE SHOWCASE: Dual Modern Cards with Clean Minimal Overlays -->
+  <section class="w-full py-12">
+    <div class="max-w-7xl mx-auto px-margin md:px-margin-desktop">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Feature Card 1: Laboratorio de Precisión con IA -->
+        <div class="group relative rounded-[2.5rem] overflow-hidden bg-primary shadow-xl h-[420px] transform transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl">
+          <img alt="Laboratorio moderno con equipamiento de alta tecnología" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out opacity-85" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAZ-fWrkqnfXWKdanAK10gHUHvGdRE_n217ronLE8e1UcjxebfnH_lkSRjFLPFrFLThuP54uMjIHbdfTDhl5eVneUiniCL0CTatqiHtr_9aZSfPyCOpd9fgORt_Hgl-4i7Dxl-OvIsRvZ-j55jwGN1xcBDPyT7YRGUn6BxAjnE0vFEsfe_0X2-an8C24370J2GG7psjMGybco81JDDFYE1kXzIM_Rx0jcQXI_InRFF"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent"></div>
+          <!-- Frosted pill badge -->
+          <div class="absolute top-6 left-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-semibold">
+            <span class="material-symbols-outlined text-[18px] text-secondary-fixed">biotech</span>
+            Diagnóstico Acelerado
+          </div>
+          <!-- Bottom minimal overlay content -->
+          <div class="absolute bottom-6 left-6 right-6 text-white space-y-2">
+            <h3 class="text-2xl font-bold tracking-tight">Laboratorio de Precisión con IA</h3>
+            <p class="text-sm text-white/80 max-w-md font-normal line-clamp-2">
+              Resultados biomoleculares validados en tiempo récord con trazabilidad digital y alertas directas a su aplicación.
+            </p>
+            <div class="pt-2 flex items-center gap-3">
+              <a routerLink="/dashboard" class="px-5 py-2 rounded-full bg-white text-primary text-xs font-bold hover:bg-secondary-fixed transition-colors duration-200 flex items-center gap-1.5 shadow-sm transform transition duration-300 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                Ver Métricas de Laboratorio
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+        <!-- Feature Card 2: Consultas Inteligentes & Telemedicina -->
+        <div class="group relative rounded-[2.5rem] overflow-hidden bg-primary shadow-xl h-[420px] transform transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl">
+          <img alt="Consultorio médico ergonómico y luminoso con monitor de constantes" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out opacity-85" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDq65-T1x8VlTEHORkTFnmyn2YJEArM9tZrNljd2NmOwX4p1T156W6NEhCSaUru_D2DI9tL2aOQ4zZE3auABr9ClnmjajIOG6xFGGBCTdnKLHHCCAHW5fFYzOfQckJLOFGRUOLdE7bUJk1GhA46g5vvsiJ7pLyiR3MGAqgfB7eGobhXw6mR4dd7sGj8llML-JBd0K6HVV3wURTb5yQn5gfJwPXRPl7qPXI8CYPEM5ZM"/>
+          <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent"></div>
+          <!-- Frosted pill badge -->
+          <div class="absolute top-6 left-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs font-semibold">
+            <span class="material-symbols-outlined text-[18px] text-secondary-fixed">monitor_heart</span>
+            Espacios Diseñados para Escuchar
+          </div>
+          <!-- Bottom minimal overlay content -->
+          <div class="absolute bottom-6 left-6 right-6 text-white space-y-2">
+            <h3 class="text-2xl font-bold tracking-tight">Consultas Inteligentes</h3>
+            <p class="text-sm text-white/80 max-w-md font-normal line-clamp-2">
+              Entornos clínicos pensados para la empatía, con soporte telemétrico continuo y receta digital con firma criptográfica.
+            </p>
+            <div class="pt-2 flex items-center gap-3">
+              <a routerLink="/agenda" class="px-5 py-2 rounded-full bg-white text-primary text-xs font-bold hover:bg-secondary-fixed transition-colors duration-200 flex items-center gap-1.5 shadow-sm transform transition duration-300 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                Conocer Instalaciones
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST & CERTIFICATION STRIP: Clean, uncluttered -->
+  <section class="w-full py-12">
+    <div class="max-w-7xl mx-auto px-margin md:px-margin-desktop">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-surface-container-highest/60 flex flex-wrap items-center justify-between gap-6 shadow-xs">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-secondary text-[32px]">verified_user</span>
+          <div>
+            <div class="font-bold text-sm text-primary">HL7 &amp; FHIR Ready</div>
+            <div class="text-xs text-on-surface-variant">Interoperabilidad internacional</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-secondary text-[32px]">lock</span>
+          <div>
+            <div class="font-bold text-sm text-primary">HIPAA &amp; ISO 27001</div>
+            <div class="text-xs text-on-surface-variant">Cifrado de datos de grado médico</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-secondary text-[32px]">stars</span>
+          <div>
+            <div class="font-bold text-sm text-primary">Acreditación JCI</div>
+            <div class="text-xs text-on-surface-variant">Excelencia hospitalaria global</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILE APP DOWNLOAD BANNER: Modern Sleek Dark Teal Card -->
+  <section class="w-full py-12 mb-16">
+    <div class="max-w-7xl mx-auto px-margin md:px-margin-desktop">
+      <div class="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-primary via-[#043e54] to-secondary p-8 sm:p-14 text-white shadow-2xl">
+        <!-- Glow highlights -->
+        <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-secondary-fixed/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-20 -left-20 w-80 h-80 rounded-full bg-secondary/30 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div class="max-w-xl space-y-4 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-secondary-fixed text-xs font-bold uppercase tracking-wider">
+              <span class="material-symbols-outlined text-[18px]">smartphone</span>
+              Aplicación Medick Móvil
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Toda tu salud clínica en la palma de tu mano.
+            </h2>
+            <p class="text-sm sm:text-base text-white/80 leading-relaxed font-normal">
+              Gestiona recetas digitales, accede a resultados de laboratorio en tiempo real y recibe videollamadas con tu especialista sin salir de casa.
+            </p>
+            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+              <a href="#" class="h-12 px-6 rounded-full bg-white text-primary font-bold text-sm flex items-center gap-2.5 shadow-lg shadow-black/10 hover:bg-secondary-fixed transition-all duration-300 hover:scale-105 active:scale-95">
+                <span class="material-symbols-outlined text-[20px]">download</span>
+                App Store &amp; Google Play
+              </a>
+              <a routerLink="/login" class="h-12 px-6 rounded-full bg-white/10 border border-white/30 text-white font-bold text-sm flex items-center gap-2.5 hover:bg-white/20 transition-all duration-300 hover:scale-105 active:scale-95">
+                <span class="material-symbols-outlined text-[20px]">account_circle</span>
+                Portal Web Pacientes
+              </a>
+            </div>
+          </div>
+          <!-- App Mockup Floating Glass Tile -->
+          <div class="w-full max-w-xs bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-wider text-secondary-fixed">MEDICK APP</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+            </div>
+            <div class="bg-white/15 rounded-2xl p-4 space-y-2">
+              <div class="text-[11px] text-white/70">Próxima Consulta</div>
+              <div class="font-bold text-sm">Dra. Sarah Jenkins</div>
+              <div class="text-xs text-secondary-fixed flex items-center gap-1 font-semibold">
+                <span class="material-symbols-outlined text-[16px]">schedule</span> Mañana, 10:30 AM
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1">
+              <span class="text-white/80">Recetas vigentes: <strong class="text-white">3</strong></span>
+              <a routerLink="/agenda" class="text-secondary-fixed font-bold hover:underline cursor-pointer">Ver todo →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER: Airy & Minimalist -->
+<footer class="w-full bg-white border-t border-surface-container-highest/60 py-10">
+  <div class="max-w-7xl mx-auto px-margin md:px-margin-desktop flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-on-surface-variant font-medium">
+    <div class="flex items-center gap-3">
+      <span class="font-bold text-primary text-base">Medick.</span>
+      <span>© 2025 Red de Salud Integral. Certificación HIPAA &amp; HL7.</span>
+    </div>
+    <div class="flex items-center gap-6">
+      <a class="hover:text-primary transition-colors cursor-pointer" href="#">Privacidad Clínica</a>
+      <a class="hover:text-primary transition-colors cursor-pointer" href="#">Seguridad del Paciente</a>
+      <a class="hover:text-primary transition-colors cursor-pointer" href="#">Guardia Urgencias</a>
+    </div>
+  </div>
+</footer>

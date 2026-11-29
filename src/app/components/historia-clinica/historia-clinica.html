@@ -1,0 +1,716 @@
+<!-- Floating Notification Toast -->
+@if (notification()) {
+  <div class="fixed top-20 right-6 z-50 bg-primary text-white px-4 py-3 rounded-xl shadow-xl border border-secondary/30 flex items-center gap-3 animate-fade-in">
+    <span class="material-symbols-outlined text-secondary-fixed text-[20px]">verified</span>
+    <span class="text-xs font-semibold">{{ notification() }}</span>
+    <button (click)="notification.set(null)" class="text-white/70 hover:text-white ml-2">
+      <span class="material-symbols-outlined text-[16px]">close</span>
+    </button>
+  </div>
+}
+
+<!-- HEADER -->
+<header class="fixed top-0 w-full z-40 bg-surface-container-lowest/90 backdrop-blur-md border-b border-surface-container-highest shadow-[0_2px_12px_rgba(0,53,74,0.04)]">
+  <div class="h-16 w-full px-margin-desktop flex items-center justify-between gap-space-lg">
+    <div class="flex items-center gap-space-xl">
+      <div routerLink="/" class="flex items-center gap-2 shrink-0 cursor-pointer group">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+          <span class="material-symbols-outlined text-[19px]">emergency</span>
+        </div>
+        <span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">Medick<span class="text-secondary">.</span></span>
+      </div>
+      <nav class="hidden xl:flex items-center gap-1.5">
+        <a routerLink="/" class="px-3.5 py-1.5 text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-primary transition-all duration-200 rounded-lg cursor-pointer">Inicio</a>
+        <a routerLink="/agenda" class="px-3.5 py-1.5 text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-primary transition-all duration-200 rounded-lg cursor-pointer">Agenda</a>
+        <a routerLink="/dashboard" class="px-3.5 py-1.5 text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-primary transition-all duration-200 rounded-lg cursor-pointer">Dashboard Médico</a>
+        <a routerLink="/historia-clinica" aria-current="page" class="px-3.5 py-1.5 bg-surface-container text-primary font-label-md text-label-md font-bold rounded-lg shadow-xs cursor-pointer">Historia Clínica</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-space-md shrink-0">
+      <div class="relative hidden lg:flex items-center">
+        <span class="material-symbols-outlined absolute left-3 text-outline pointer-events-none text-[18px]">search</span>
+        <input class="w-64 h-9.5 pl-9 pr-3 bg-surface-container-low rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all" placeholder="Buscar paciente, DNI o HC..." type="text"/>
+      </div>
+      <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-secondary-fixed/30 border border-secondary-fixed-dim/40 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+        <span class="font-label-sm text-label-sm text-secondary font-semibold uppercase tracking-wider">En Guardia</span>
+      </div>
+      <button aria-label="Alertas médicas" class="relative p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full ring-2 ring-white"></span>
+      </button>
+      <!-- Auth conditional button or user profile -->
+      @if (!authService.isLoggedIn()) {
+        <a routerLink="/login" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-primary hover:bg-primary-container text-white font-label-md text-xs font-bold rounded-xl transition-all duration-200 hover:scale-[1.03] shadow-xs cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">login</span>
+          <span>Iniciar Sesión</span>
+        </a>
+      } @else {
+        <div class="flex items-center gap-2 pl-2 border-l border-surface-container-highest">
+          <div routerLink="/login" class="flex items-center gap-2.5 cursor-pointer group" title="Cambiar usuario o perfil">
+            <div class="relative">
+              <img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-2 ring-secondary/30 transition-transform group-hover:scale-105" [src]="authService.displayAvatar()"/>
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-secondary rounded-full border-2 border-surface-container-lowest"></span>
+            </div>
+            <div class="hidden xl:flex flex-col text-left">
+              <span class="font-label-md text-label-md text-on-surface font-semibold leading-tight">{{ authService.displayName() }}</span>
+              <span class="font-label-sm text-label-sm text-on-surface-variant">{{ authService.displayRole() }}</span>
+            </div>
+          </div>
+          <button (click)="authService.logout()" class="p-1 rounded-lg text-outline hover:text-error hover:bg-error-container/20 transition-all ml-1 cursor-pointer" title="Cerrar Sesión">
+            <span class="material-symbols-outlined text-[16px]">logout</span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="w-full pt-16 bg-surface min-h-screen">
+  <div class="flex flex-col w-full">
+    <div class="w-full px-margin-desktop py-6 flex flex-col gap-6">
+      <!-- 1. Patient Profile Banner: Visual, spacious header with clear vital summary badges -->
+      <section class="w-full bg-surface-container-lowest rounded-2xl shadow-[0_4px_24px_rgba(0,53,74,0.04)] border border-surface-container-highest/60 p-6 flex flex-col xl:flex-row xl:items-center justify-between gap-6 relative overflow-hidden">
+        <div class="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-gradient-to-br from-secondary-fixed/30 to-surface-container-high/20 pointer-events-none blur-3xl"></div>
+        <div class="flex flex-col md:flex-row md:items-center gap-5 z-10">
+          <div class="relative shrink-0">
+            <img class="w-20 h-20 rounded-2xl object-cover shadow-sm ring-4 ring-surface-container-low" alt="Roberto Gómez Peña" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtHe1XWeANI8DapNaE7OILFtyxPTScMhCl1eV32uiQaHcbz50ViaHDzQm_ULHDMox-wcKGZOIWyIE5BYpqHkOIgw32geGa8yTFvTiqWnoS0i_P7YzHGraC9Qf3BJ3JdSs-qDZZjQEg698RA5waDx3ld440b6cfFtxADnRSce8H7fJiCOXWXgjrAyzLTqKQKmU9jYsWKiRoj1luZOrWnvqkrmlCtDI8J6CHgrejd61i"/>
+            <span class="absolute -bottom-1.5 -right-1.5 bg-primary text-white font-label-sm text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider shadow-xs">
+              O+
+            </span>
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="font-headline-lg text-[26px] text-on-surface font-bold tracking-tight">Roberto Gómez Peña</h1>
+              <span class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md px-2.5 py-0.5 rounded-full font-medium border border-surface-container-highest/40">58 años • Masculino</span>
+              <span class="bg-surface-container text-primary font-label-md text-label-md px-2.5 py-0.5 rounded-full font-semibold">HC-98234</span>
+              <span class="inline-flex items-center gap-1.5 font-label-sm text-label-sm text-secondary bg-secondary-fixed/25 px-2.5 py-0.5 rounded-full font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+                Ambulatorio Activo
+              </span>
+            </div>
+            <!-- Soft Color Vital summary chips -->
+            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+              <span class="inline-flex items-center gap-1.5 bg-rose-50 text-error border border-error-container px-2.5 py-1 rounded-lg font-label-sm text-label-sm font-semibold">
+                <span class="material-symbols-outlined text-[15px]">warning</span>
+                Alergias: Penicilina, AINEs
+              </span>
+              <span class="inline-flex items-center gap-1.5 bg-sky-50 text-primary border border-surface-container-highest px-2.5 py-1 rounded-lg font-label-sm text-label-sm font-medium">
+                <span class="material-symbols-outlined text-[15px] text-secondary">monitor_heart</span>
+                HTA Grado II
+              </span>
+              <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-100 px-2.5 py-1 rounded-lg font-label-sm text-label-sm font-medium">
+                <span class="material-symbols-outlined text-[15px] text-emerald-600">vital_signs</span>
+                Diabetes Mellitus Tipo 2
+              </span>
+              <span class="inline-flex items-center gap-1.5 bg-surface-container-low text-on-surface-variant px-2.5 py-1 rounded-lg font-label-sm text-label-sm">
+                <span class="material-symbols-outlined text-[15px] text-outline">calendar_today</span>
+                Última visita: 14 Nov 2024
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0 z-10">
+          <button (click)="openModal()" class="h-10 px-4 bg-gradient-to-r from-primary to-primary-container hover:from-primary-container hover:to-secondary text-on-primary font-label-md text-label-md rounded-xl flex items-center gap-2 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">edit_note</span>
+            <span>Nueva Evolución</span>
+          </button>
+          <button (click)="printRecord()" class="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md rounded-xl flex items-center gap-1.5 border border-surface-container-highest/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">print</span>
+            <span>Imprimir</span>
+          </button>
+          <button (click)="downloadPdf()" class="h-10 px-3.5 bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md rounded-xl flex items-center gap-1.5 border border-surface-container-highest/60 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 cursor-pointer" title="Descargar Historial Clínico Completo">
+            <span class="material-symbols-outlined text-[18px]">file_download</span>
+            <span>PDF</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Vitals Bar: Clean visual tiles with bold numbers, subtle trend icons, and airy padding -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <!-- PA -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-highest/60 shadow-[0_2px_12px_rgba(0,53,74,0.02)] flex flex-col justify-between hover:shadow-md transition-all duration-200">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Presión Art.</span>
+            <span class="w-6 h-6 rounded-lg bg-rose-50 text-error flex items-center justify-center material-symbols-outlined text-[15px]">speed</span>
+          </div>
+          <div class="my-2">
+            <div class="font-headline-lg text-[24px] text-on-surface font-bold tracking-tight">138/85</div>
+            <span class="font-body-sm text-[12px] text-outline">mmHg</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+            <span class="font-label-sm text-[11px] text-error font-semibold">Límite Alto</span>
+          </div>
+        </div>
+        <!-- FC -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-highest/60 shadow-[0_2px_12px_rgba(0,53,74,0.02)] flex flex-col justify-between hover:shadow-md transition-all duration-200">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Frec. Cardíaca</span>
+            <span class="w-6 h-6 rounded-lg bg-emerald-50 text-secondary flex items-center justify-center material-symbols-outlined text-[15px]">favorite</span>
+          </div>
+          <div class="my-2">
+            <div class="font-headline-lg text-[24px] text-on-surface font-bold tracking-tight">74</div>
+            <span class="font-body-sm text-[12px] text-outline">lpm</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            <span class="font-label-sm text-[11px] text-secondary font-semibold">Normocardia</span>
+          </div>
+        </div>
+        <!-- SpO2 -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-highest/60 shadow-[0_2px_12px_rgba(0,53,74,0.02)] flex flex-col justify-between hover:shadow-md transition-all duration-200">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Saturación O2</span>
+            <span class="w-6 h-6 rounded-lg bg-cyan-50 text-secondary flex items-center justify-center material-symbols-outlined text-[15px]">air</span>
+          </div>
+          <div class="my-2">
+            <div class="font-headline-lg text-[24px] text-on-surface font-bold tracking-tight">98%</div>
+            <span class="font-body-sm text-[12px] text-outline">Aire ambiente</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            <span class="font-label-sm text-[11px] text-secondary font-semibold">Óptimo</span>
+          </div>
+        </div>
+        <!-- Temp -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-highest/60 shadow-[0_2px_12px_rgba(0,53,74,0.02)] flex flex-col justify-between hover:shadow-md transition-all duration-200">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Temperatura</span>
+            <span class="w-6 h-6 rounded-lg bg-secondary-fixed/30 text-secondary flex items-center justify-center material-symbols-outlined text-[15px]">device_thermostat</span>
+          </div>
+          <div class="my-2">
+            <div class="font-headline-lg text-[24px] text-on-surface font-bold tracking-tight">36.6</div>
+            <span class="font-body-sm text-[12px] text-outline">°C Axilar</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+            <span class="font-label-sm text-[11px] text-secondary font-semibold">Afebril</span>
+          </div>
+        </div>
+        <!-- IMC -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-highest/60 shadow-[0_2px_12px_rgba(0,53,74,0.02)] flex flex-col justify-between hover:shadow-md transition-all duration-200">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Índice Masa C.</span>
+            <span class="w-6 h-6 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center material-symbols-outlined text-[15px]">accessibility_new</span>
+          </div>
+          <div class="my-2">
+            <div class="font-headline-lg text-[24px] text-on-surface font-bold tracking-tight">27.4</div>
+            <span class="font-body-sm text-[12px] text-outline">kg/m² (82.5 kg)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span class="font-label-sm text-[11px] text-amber-700 font-semibold">Sobrepeso leve</span>
+          </div>
+        </div>
+        <!-- Glucemia -->
+        <div class="bg-surface-container-lowest p-4 rounded-2xl border border-surface-container-highest/60 shadow-[0_2px_12px_rgba(0,53,74,0.02)] flex flex-col justify-between hover:shadow-md transition-all duration-200">
+          <div class="flex items-center justify-between text-on-surface-variant">
+            <span class="font-label-sm text-[11px] uppercase tracking-wider text-outline font-semibold">Glucemia Ayuno</span>
+            <span class="w-6 h-6 rounded-lg bg-rose-50 text-error flex items-center justify-center material-symbols-outlined text-[15px]">bloodtype</span>
+          </div>
+          <div class="my-2">
+            <div class="font-headline-lg text-[24px] text-on-surface font-bold tracking-tight">112</div>
+            <span class="font-body-sm text-[12px] text-outline">mg/dL Capilar</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+            <span class="font-label-sm text-[11px] text-error font-semibold">Glucemia basal ↑</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Clinical Navigation Tabs -->
+      <div class="w-full bg-surface-container-lowest rounded-2xl border border-surface-container-highest/60 p-1.5 flex items-center gap-1 overflow-x-auto shadow-xs">
+        <button (click)="activeTab.set('soap')" [class]="activeTab() === 'soap' ? 'text-primary bg-surface-container font-bold shadow-xs' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-medium'" class="px-4 py-2 font-label-md text-label-md rounded-xl transition-all flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">history_edu</span>
+          <span>Cronología de Evolución (SOAP)</span>
+        </button>
+        <button (click)="activeTab.set('diagnosticos')" [class]="activeTab() === 'diagnosticos' ? 'text-primary bg-surface-container font-bold shadow-xs' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-medium'" class="px-4 py-2 font-label-md text-label-md rounded-xl transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">stethoscope</span>
+          <span>Diagnósticos (CIE-10)</span>
+        </button>
+        <button (click)="activeTab.set('recetas')" [class]="activeTab() === 'recetas' ? 'text-primary bg-surface-container font-bold shadow-xs' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-medium'" class="px-4 py-2 font-label-md text-label-md rounded-xl transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">medication</span>
+          <span>Farmacoterapia y Recetas</span>
+          <span class="bg-secondary-fixed/50 text-secondary font-label-sm text-[10px] px-1.5 py-0.5 rounded-full font-bold">2</span>
+        </button>
+        <button (click)="activeTab.set('estudios')" [class]="activeTab() === 'estudios' ? 'text-primary bg-surface-container font-bold shadow-xs' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-medium'" class="px-4 py-2 font-label-md text-label-md rounded-xl transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">chips</span>
+          <span>Estudios e Imágenes</span>
+        </button>
+        <button (click)="activeTab.set('antecedentes')" [class]="activeTab() === 'antecedentes' ? 'text-primary bg-surface-container font-bold shadow-xs' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low font-medium'" class="px-4 py-2 font-label-md text-label-md rounded-xl transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-2 shrink-0 cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">family_restroom</span>
+          <span>Antecedentes y Hábitos</span>
+        </button>
+      </div>
+
+      <!-- Main Clinical Stage: Two-Column EHR Grid -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- 3. Primary Column: Consultation Timeline & Active Editor (8 Cols) -->
+        <div class="xl:col-span-8 flex flex-col gap-6">
+          <!-- Interactive New SOAP Note Form -->
+          <section class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest/60 shadow-[0_4px_24px_rgba(0,53,74,0.03)] p-6 flex flex-col gap-5">
+            <div class="flex items-center justify-between pb-2 border-b border-surface-container-low">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]">post_add</span>
+                </div>
+                <div>
+                  <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Registro de Consulta / Nota SOAP</h2>
+                  <p class="font-body-sm text-[12px] text-on-surface-variant">Consulta Externa Ambulatoria • Sesión activa</p>
+                </div>
+              </div>
+              <span class="font-label-sm text-label-sm bg-surface-container text-primary font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                Autoguardado hace 2m
+              </span>
+            </div>
+            <!-- S & O Split -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- S: Subjetivo -->
+              <div class="flex flex-col gap-2">
+                <label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-primary-fixed text-primary flex items-center justify-center font-bold text-[11px]">S</span>
+                  <span>Subjetivo (Anamnesis)</span>
+                </label>
+                <textarea [ngModel]="subjetivoText()" (ngModelChange)="subjetivoText.set($event)" class="w-full p-3.5 bg-surface-container-low/70 border border-surface-container-highest/70 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all resize-none" placeholder="Paciente refiere adherencia terapéutica regular. Niega dolor precordial o disnea paroxística nocturna. Refiere cefalea occipital leve vespertina..." rows="3"></textarea>
+              </div>
+              <!-- O: Objetivo -->
+              <div class="flex flex-col gap-2">
+                <label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-secondary-fixed text-secondary flex items-center justify-center font-bold text-[11px]">O</span>
+                  <span>Objetivo (Exploración)</span>
+                </label>
+                <textarea [ngModel]="objetivoText()" (ngModelChange)="objetivoText.set($event)" class="w-full p-3.5 bg-surface-container-low/70 border border-surface-container-highest/70 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all resize-none" placeholder="Buen estado general. Cuello sin ingurgitación yugular. Ruidos cardíacos rítmicos sin soplos. Murmullo vesicular conservado bilateralmente. Sin edemas periféricos..." rows="3"></textarea>
+              </div>
+            </div>
+            <!-- A: Evaluación con CIE-10 Selector -->
+            <div class="flex flex-col gap-2">
+              <label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-surface-container text-primary flex items-center justify-center font-bold text-[11px]">A</span>
+                <span>Evaluación &amp; Diagnósticos (CIE-10)</span>
+              </label>
+              <div class="flex items-center gap-2 bg-surface-container-low/70 border border-surface-container-highest/70 rounded-xl px-3.5 py-2 focus-within:bg-surface-container-lowest focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+                <span class="material-symbols-outlined text-[18px] text-outline">search</span>
+                <input [ngModel]="newDiagnosisInput()" (ngModelChange)="newDiagnosisInput.set($event)" (keydown.enter)="addDiagnosis()" class="w-full bg-transparent font-body-sm text-body-sm text-on-surface focus:outline-none" placeholder="Escribe código CIE-10 o diagnóstico y presiona Enter..." type="text"/>
+                <button (click)="addDiagnosis()" class="text-secondary hover:text-primary p-0.5 rounded transition-colors" title="Añadir Diagnóstico">
+                  <span class="material-symbols-outlined text-[18px]">add</span>
+                </button>
+              </div>
+              <!-- Clean CIE-10 chips -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                @for (diag of diagnosticos(); track diag; let i = $index) {
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-surface-container text-primary rounded-lg font-label-sm text-label-sm font-semibold border border-surface-container-highest/50">
+                    <span>{{ diag }}</span>
+                    <span (click)="removeDiagnosis(i)" class="material-symbols-outlined text-[14px] cursor-pointer hover:text-error transition-colors" title="Eliminar">cancel</span>
+                  </span>
+                }
+              </div>
+            </div>
+            <!-- P: Plan de Tratamiento -->
+            <div class="flex flex-col gap-2">
+              <label class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-2">
+                <span class="w-5 h-5 rounded-md bg-secondary-fixed-dim/30 text-secondary flex items-center justify-center font-bold text-[11px]">P</span>
+                <span>Plan de Tratamiento &amp; Conducta</span>
+              </label>
+              <textarea [ngModel]="planText()" (ngModelChange)="planText.set($event)" class="w-full p-3.5 bg-surface-container-low/70 border border-surface-container-highest/70 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all resize-none" placeholder="1. Continuar Losartán 50mg c/12h. 2. Ajuste Metformina 850mg post-desayuno y post-cena. 3. Solicitar HbA1c y Microalbuminuria en orina de 24h. Control en 6 semanas." rows="3"></textarea>
+            </div>
+            <!-- Actions with high-impact Firmar Evolución button -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-surface-container-low">
+              <div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+                <span class="material-symbols-outlined text-[17px] text-secondary">verified_user</span>
+                <span>Firma digital con token médico activo</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button (click)="guardarBorrador()" class="px-4 py-2 text-on-surface-variant hover:text-on-surface font-label-md text-label-md rounded-xl hover:bg-surface-container-low transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                  Guardar Borrador
+                </button>
+                <button (click)="firmarEvolucion()" class="px-5 py-2.5 bg-gradient-to-r from-primary via-primary-container to-secondary text-white font-label-md text-label-md font-semibold rounded-xl shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 flex items-center gap-2 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                  <span class="material-symbols-outlined text-[18px]">draw</span>
+                  <span>Firmar y Consolidar Evolución</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Chronological Timeline Header & Filters -->
+          <div class="flex items-center justify-between mt-2">
+            <div class="flex items-center gap-2.5">
+              <span class="font-headline-sm text-headline-sm text-on-surface font-bold">Línea de Tiempo Clínica</span>
+              <span class="bg-surface-container-high text-primary font-label-sm text-label-sm px-2.5 py-0.5 rounded-full font-bold">8 Episodios</span>
+            </div>
+            <div class="flex items-center gap-1.5 bg-surface-container-lowest p-1 rounded-xl border border-surface-container-highest/60">
+              <button (click)="setTimelineFilter('todos')" [class]="timelineFilter() === 'todos' ? 'bg-surface-container text-primary font-semibold shadow-xs' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'" class="px-3 py-1 font-label-sm text-label-sm rounded-lg transition-all cursor-pointer">Todos</button>
+              <button (click)="setTimelineFilter('cardiologia')" [class]="timelineFilter() === 'cardiologia' ? 'bg-surface-container text-primary font-semibold shadow-xs' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'" class="px-3 py-1 font-label-sm text-label-sm rounded-lg transition-all cursor-pointer">Cardiología</button>
+              <button (click)="setTimelineFilter('laboratorio')" [class]="timelineFilter() === 'laboratorio' ? 'bg-surface-container text-primary font-semibold shadow-xs' : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-low'" class="px-3 py-1 font-label-sm text-label-sm rounded-lg transition-all cursor-pointer">Laboratorio</button>
+            </div>
+          </div>
+
+          <!-- Vertical Timeline Stream -->
+          <div class="relative pl-6 space-y-4">
+            <!-- Timeline Vertical Track -->
+            <div class="absolute left-2.5 top-3 bottom-3 w-0.5 bg-surface-container-highest"></div>
+
+            <!-- Episode 1: Control Cardiológico -->
+            @if (timelineFilter() === 'todos' || timelineFilter() === 'cardiologia') {
+              <div class="relative flex flex-col gap-2 animate-fade-in">
+                <!-- Node Pin -->
+                <div class="absolute -left-6 top-3.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center text-on-primary shadow-xs ring-4 ring-surface">
+                  <span class="material-symbols-outlined text-[12px]">medical_services</span>
+                </div>
+                <div class="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container-highest/60 shadow-[0_2px_12px_rgba(0,53,74,0.02)] flex flex-col gap-3 hover:shadow-md transition-all duration-200">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-headline-sm text-[15px] font-bold text-on-surface">Consulta de Control Cardiología</span>
+                      <span class="bg-secondary-fixed/30 text-secondary font-label-sm text-[11px] px-2 py-0.5 rounded-full font-semibold">Consulta Externa</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+                      <span class="material-symbols-outlined text-[15px]">schedule</span>
+                      <span>14 Nov 2024 • 10:30 AM</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 text-on-surface-variant font-body-sm text-[13px]">
+                    <span class="material-symbols-outlined text-[16px] text-primary">person</span>
+                    <span class="font-semibold text-on-surface">
+                      {{ authService.isLoggedIn() ? authService.displayName() : 'Dra. Sarah Jenkins (Histórico)' }}
+                    </span>
+                    <span class="text-outline">({{ authService.isLoggedIn() ? authService.displayRole() : 'Cardiología' }} • Mat. 48291)</span>
+                  </div>
+                  <div class="bg-surface-container-low/60 p-3.5 rounded-xl flex flex-col gap-2 border border-surface-container-highest/40">
+                    <p class="font-body-md text-body-md text-on-surface leading-relaxed">
+                      <strong>Resumen:</strong> Paciente acude a revisión trimestral de HTA. Cifras tensionales moderadamente elevadas en domicilio (promedio 142/88 mmHg). Se ajusta pauta farmacológica añadiendo diurético a dosis bajas y se insiste en restricción de sodio en dieta (&lt; 2g/día).
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2 text-label-sm text-on-surface-variant pt-1">
+                      <span class="font-semibold text-primary bg-surface-container px-2 py-0.5 rounded-md">[I10] HTA Primaria</span>
+                      <span class="text-outline">•</span>
+                      <span>ECG en reposo: Ritmo sinusal regular sin hipertrofia</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <div class="flex items-center gap-3">
+                      <button (click)="showToast('Visualizando Nota SOAP de 14 Nov 2024')" class="font-label-sm text-label-sm text-primary hover:underline flex items-center gap-1 font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">visibility</span> Ver Nota SOAP
+                      </button>
+                      <button (click)="showToast('Cargando Receta asociada')" class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary flex items-center gap-1 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">receipt_long</span> Receta Asociada
+                      </button>
+                    </div>
+                    <span class="font-label-sm text-label-sm text-secondary font-semibold flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[15px]">check_circle</span> Firmado
+                    </span>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- Episode 2: Laboratorio Clínico Central -->
+            @if (timelineFilter() === 'todos' || timelineFilter() === 'laboratorio') {
+              <div class="relative flex flex-col gap-2 animate-fade-in">
+                <!-- Node Pin -->
+                <div class="absolute -left-6 top-3.5 w-5 h-5 rounded-full bg-secondary flex items-center justify-center text-on-secondary shadow-xs ring-4 ring-surface">
+                  <span class="material-symbols-outlined text-[12px]">chips</span>
+                </div>
+                <div class="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container-highest/60 shadow-[0_2px_12px_rgba(0,53,74,0.02)] flex flex-col gap-3 hover:shadow-md transition-all duration-200">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-headline-sm text-[15px] font-bold text-on-surface">Panel de Laboratorio Metabólico Completo</span>
+                      <span class="bg-surface-container text-primary font-label-sm text-[11px] px-2 py-0.5 rounded-full font-semibold">Resultados Validados</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+                      <span class="material-symbols-outlined text-[15px]">schedule</span>
+                      <span>28 Oct 2024 • 08:15 AM</span>
+                    </div>
+                  </div>
+                  <div class="text-on-surface-variant font-body-sm text-[13px] flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-secondary">domain</span>
+                    <span>Laboratorio Central Bioquímico • Bioq. Matías Valenzuela</span>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-surface-container-low/60 p-3.5 rounded-xl border border-surface-container-highest/40">
+                    <div class="flex flex-col">
+                      <span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Glucosa Basal</span>
+                      <span class="font-headline-sm text-[17px] font-bold text-error">118 mg/dL</span>
+                      <span class="font-label-sm text-[11px] text-outline">Ref: 70 - 100</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">HbA1c</span>
+                      <span class="font-headline-sm text-[17px] font-bold text-error">6.9%</span>
+                      <span class="font-label-sm text-[11px] text-outline">Ref: &lt; 5.7%</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Creatinina</span>
+                      <span class="font-headline-sm text-[17px] font-bold text-on-surface">1.02 mg/dL</span>
+                      <span class="font-label-sm text-[11px] text-secondary font-medium">Normal</span>
+                    </div>
+                    <div class="flex flex-col">
+                      <span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Colesterol Tot.</span>
+                      <span class="font-headline-sm text-[17px] font-bold text-on-surface">194 mg/dL</span>
+                      <span class="font-label-sm text-[11px] text-secondary font-medium">&lt; 200 mg/dL</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between pt-1">
+                    <button (click)="showToast('Abriendo gráfica histórica de parámetros')" class="font-label-sm text-label-sm text-primary hover:underline flex items-center gap-1 font-semibold transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+                      <span class="material-symbols-outlined text-[16px]">analytics</span> Explorar Gráfica Histórica
+                    </button>
+                    <button (click)="downloadPdf()" class="font-label-sm text-label-sm text-primary hover:bg-surface-container-low px-3 py-1 rounded-lg transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-1 font-medium cursor-pointer">
+                      <span class="material-symbols-outlined text-[16px]">download</span> Informe Bioquímico (PDF)
+                    </button>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- Episode 3: Medicina General Integral -->
+            @if (timelineFilter() === 'todos') {
+              <div class="relative flex flex-col gap-2 animate-fade-in">
+                <!-- Node Pin -->
+                <div class="absolute -left-6 top-3.5 w-5 h-5 rounded-full bg-surface-container-highest flex items-center justify-center text-primary shadow-xs ring-4 ring-surface">
+                  <span class="material-symbols-outlined text-[12px]">clinical_notes</span>
+                </div>
+                <div class="bg-surface-container-lowest p-5 rounded-2xl border border-surface-container-highest/60 shadow-[0_2px_12px_rgba(0,53,74,0.02)] flex flex-col gap-3 hover:shadow-md transition-all duration-200">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-headline-sm text-[15px] font-bold text-on-surface">Evaluación Periódica Medicina Familiar</span>
+                      <span class="bg-surface-container text-on-surface-variant font-label-sm text-[11px] px-2 py-0.5 rounded-full font-medium">Rutinario</span>
+                    </div>
+                    <div class="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm">
+                      <span class="material-symbols-outlined text-[15px]">schedule</span>
+                      <span>15 Ago 2024 • 11:00 AM</span>
+                    </div>
+                  </div>
+                  <div class="text-on-surface-variant font-body-sm text-[13px] flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-primary">person</span>
+                    <span class="font-semibold text-on-surface">Dr. Andrés Morales</span>
+                    <span class="text-outline">(Medicina Interna)</span>
+                  </div>
+                  <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                    Paciente acude por sintomatología digestiva leve asociada a inicio de medicación con metformina. Se recomienda fraccionar la dosis e ingerir estrictamente con los alimentos. Se emite orden de ecografía abdominal.
+                  </p>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- 4. Secondary Column: Lateral Clinical Context Inspector (4 Cols) -->
+        <aside class="xl:col-span-4 flex flex-col gap-6">
+          <!-- Active Prescriptions Widget -->
+          <section class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest/60 shadow-[0_4px_24px_rgba(0,53,74,0.03)] p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]">medication_liquid</span>
+                </div>
+                <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Farmacoterapia Activa</h2>
+              </div>
+              <button (click)="showToast('Emisión de nueva prescripción médica')" class="text-secondary hover:text-on-secondary-container p-1 rounded-lg hover:bg-surface-container transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer" title="Nueva Receta">
+                <span class="material-symbols-outlined text-[20px]">add_circle</span>
+              </button>
+            </div>
+            <!-- Prescriptions Clean Cards -->
+            <div class="flex flex-col gap-3">
+              <!-- Rx 1 -->
+              <div class="p-4 rounded-xl bg-surface-container-low/70 border border-surface-container-highest/50 flex flex-col gap-2 hover:bg-surface-container-low transition-all">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="font-label-md text-label-md font-bold text-on-surface">Losartán Potásico 50 mg</h3>
+                    <p class="font-body-sm text-[13px] text-primary font-medium mt-0.5">1 comprimido cada 12 horas • Vía Oral</p>
+                  </div>
+                  <span class="bg-emerald-50 text-emerald-700 border border-emerald-100 font-label-sm text-[10px] px-2 py-0.5 rounded-full font-bold">Vigente</span>
+                </div>
+                <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-[11px] pt-1 border-t border-surface-container-highest/40">
+                  <span>HTA Esencial</span>
+                  <span class="text-outline">Hasta: 28 Feb 2025</span>
+                </div>
+              </div>
+              <!-- Rx 2 -->
+              <div class="p-4 rounded-xl bg-surface-container-low/70 border border-surface-container-highest/50 flex flex-col gap-2 hover:bg-surface-container-low transition-all">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="font-label-md text-label-md font-bold text-on-surface">Metformina Clorhidrato 850 mg</h3>
+                    <p class="font-body-sm text-[13px] text-primary font-medium mt-0.5">1 comprimido con cena • Vía Oral</p>
+                  </div>
+                  <span class="bg-emerald-50 text-emerald-700 border border-emerald-100 font-label-sm text-[10px] px-2 py-0.5 rounded-full font-bold">Vigente</span>
+                </div>
+                <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-[11px] pt-1 border-t border-surface-container-highest/40">
+                  <span>Diabetes Tipo 2</span>
+                  <span class="text-outline">Hasta: 15 Mar 2025</span>
+                </div>
+              </div>
+            </div>
+            <button (click)="showToast('Histórico completo de recetas farmacológicas')" class="w-full py-2.5 bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-label-md font-semibold rounded-xl border border-surface-container-highest/50 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">history</span>
+              <span>Ver Histórico de Prescripciones</span>
+            </button>
+          </section>
+
+          <!-- Recent Diagnostic & Imaging Lab Card -->
+          <section class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest/60 shadow-[0_4px_24px_rgba(0,53,74,0.03)] p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[20px]">radiology</span>
+                </div>
+                <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Últimos Informes</h2>
+              </div>
+              <span class="font-label-sm text-[11px] text-secondary font-semibold bg-secondary-fixed/30 px-2 py-0.5 rounded-full">Actualizado</span>
+            </div>
+            <!-- Lipid Panel Highlight with Clean Sparkline -->
+            <div class="p-4 rounded-xl bg-surface-container-low/70 border border-surface-container-highest/50 flex flex-col gap-3">
+              <div class="flex items-start justify-between">
+                <div>
+                  <span class="font-label-sm text-[10px] uppercase tracking-wider text-secondary font-bold">Bioquímica Sanguínea</span>
+                  <h3 class="font-label-md text-label-md font-bold text-on-surface">Perfil Lipídico Completo</h3>
+                </div>
+                <span class="font-label-sm text-[11px] text-outline">28 Oct 2024</span>
+              </div>
+              <!-- Inline Metric Sparkline Visualization -->
+              <div class="flex items-center justify-between py-1">
+                <div>
+                  <div class="font-label-sm text-[11px] text-outline">LDL Colesterol</div>
+                  <div class="font-data-metric text-[22px] text-error font-bold leading-tight">134 mg/dL</div>
+                  <div class="font-label-sm text-[11px] text-error font-semibold">Meta &lt; 100 mg/dL</div>
+                </div>
+                <!-- SVG Sparkline Trend -->
+                <div class="w-28 h-10 flex flex-col justify-end">
+                  <svg class="w-full h-full text-secondary stroke-current fill-none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 100 35">
+                    <polyline points="0,28 20,24 40,30 60,18 80,22 100,10"></polyline>
+                    <circle class="fill-error text-error" cx="100" cy="10" r="3.5"></circle>
+                  </svg>
+                  <span class="font-label-sm text-[10px] text-outline text-right mt-0.5">Tendencia 6m</span>
+                </div>
+              </div>
+              <button (click)="showToast('Abriendo visor diagnóstico radiológico y bioquímico...')" class="inline-flex items-center justify-center gap-1.5 w-full py-2 bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold rounded-xl shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+                <span>Abrir Visor Diagnóstico</span>
+              </button>
+            </div>
+            <!-- Radiology Ultrasound -->
+            <div (click)="showToast('Visualizando Ecografía Abdominal Completa')" class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container-low border border-transparent hover:border-surface-container-highest/40 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+              <div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center shrink-0 text-primary">
+                <span class="material-symbols-outlined text-[20px]">radiology</span>
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <div class="font-label-md text-label-md font-bold text-on-surface truncate">Ecografía Abdominal Completa</div>
+                <div class="font-body-sm text-[12px] text-on-surface-variant truncate">Estadío leve esteatosis hepática</div>
+                <div class="font-label-sm text-[10px] text-outline">18 Ago 2024 • Dr. Méndez</div>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-outline">chevron_right</span>
+            </div>
+            <!-- Cardiovascular Stress Test -->
+            <div (click)="showToast('Visualizando Ergometría 12 Derivaciones')" class="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-container-low border border-transparent hover:border-surface-container-highest/40 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+              <div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center shrink-0 text-primary">
+                <span class="material-symbols-outlined text-[20px]">ecg_heart</span>
+              </div>
+              <div class="flex flex-col min-w-0 flex-1">
+                <div class="font-label-md text-label-md font-bold text-on-surface truncate">Ergometría 12 Derivaciones</div>
+                <div class="font-body-sm text-[12px] text-on-surface-variant truncate">Capacidad funcional 8.4 METs</div>
+                <div class="font-label-sm text-[10px] text-outline">10 Jun 2024 • Cardiología</div>
+              </div>
+              <span class="material-symbols-outlined text-[18px] text-outline">chevron_right</span>
+            </div>
+          </section>
+
+          <!-- Lifestyle & Cardiovascular Risk Summary Widget -->
+          <section class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest/60 shadow-[0_4px_24px_rgba(0,53,74,0.03)] p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">Riesgo Cardiovascular</h2>
+              <span class="font-label-sm text-[11px] font-bold text-error bg-rose-50 border border-error-container px-2 py-0.5 rounded-full">
+                Framingham: 14%
+              </span>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex justify-between font-label-sm text-label-sm">
+                <span class="text-on-surface-variant">Control Metabólico Global</span>
+                <span class="font-bold text-primary">68 / 100 pts</span>
+              </div>
+              <div class="w-full bg-surface-container rounded-full h-2 overflow-hidden">
+                <div class="bg-gradient-to-r from-secondary to-primary h-2 rounded-full" style="width: 68%;"></div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2 pt-1 text-body-sm text-[13px] text-on-surface">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+                <span>No fumador (Cesación hace 12 años)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[16px] text-error">error</span>
+                <span>Sedentarismo moderado (&lt; 60 min/sem)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+                <span>Consumo esporádico de alcohol</span>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Interactive Modal / Slide-Over for Quick Evolution Writing -->
+@if (showModal()) {
+  <div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm flex items-center justify-center p-space-md transition-opacity animate-fade-in">
+    <div class="w-full max-w-2xl bg-surface-container-lowest rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-surface-container-highest animate-scale-up">
+      <div class="p-6 bg-surface-container-low flex items-center justify-between border-b border-surface-container-highest/60">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]">medical_services</span>
+          </div>
+          <div>
+            <h3 class="font-headline-sm text-headline-sm text-on-surface font-bold">Atención de Urgencia / Nota Express</h3>
+            <p class="font-body-sm text-[12px] text-on-surface-variant">Expediente HC-98234 • Roberto Gómez Peña</p>
+          </div>
+        </div>
+        <button (click)="closeModal()" class="text-on-surface-variant hover:text-on-surface p-1.5 rounded-lg hover:bg-surface-container transition-all cursor-pointer">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </button>
+      </div>
+      <div class="p-6 flex flex-col gap-4 max-h-[716px] overflow-y-auto">
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-md text-label-md text-on-surface font-semibold">Tipo de Evento Clínico</label>
+          <select class="w-full h-10 px-3 bg-surface-container-low border border-surface-container-highest/60 rounded-xl font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20">
+            <option>Evolución Rápida de Guardia</option>
+            <option>Interconsulta Médica Especializada</option>
+            <option>Administración de Fármaco / Indicación de Enfermería</option>
+            <option>Resumen de Alta Médica</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label class="font-label-md text-label-md text-on-surface font-semibold">Síntesis Clínica y Conducta Inmediata</label>
+          <textarea class="w-full p-3.5 bg-surface-container-low border border-surface-container-highest/60 rounded-xl font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none" placeholder="Detalle los hallazgos críticos observados en la guardia..." rows="4"></textarea>
+        </div>
+        <div class="p-3.5 bg-rose-50 border border-error-container rounded-xl flex items-center gap-2.5 text-on-surface-variant font-body-sm text-[13px]">
+          <span class="material-symbols-outlined text-error text-[20px]">warning</span>
+          <span>Recordatorio: Alergia confirmada a <strong>Penicilina y AINEs</strong>.</span>
+        </div>
+      </div>
+      <div class="p-5 bg-surface-container-low flex items-center justify-end gap-3 border-t border-surface-container-highest/60">
+        <button (click)="closeModal()" class="px-4 py-2 font-label-md text-label-md text-on-surface-variant hover:text-on-surface rounded-xl hover:bg-surface-container transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer">
+          Cancelar
+        </button>
+        <button (click)="saveExpressNote()" class="px-5 py-2.5 bg-gradient-to-r from-primary to-secondary text-white font-label-md text-label-md font-semibold rounded-xl shadow-md shadow-primary/20 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 flex items-center gap-2 cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">save</span>
+          <span>Guardar en Historial</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- FOOTER -->
+<footer class="w-full bg-surface-container-lowest border-t border-surface-container-highest py-6">
+  <div class="w-full px-margin-desktop flex flex-col md:flex-row items-center justify-between gap-4 text-on-surface-variant font-body-sm text-body-sm">
+    <div class="flex items-center gap-3">
+      <div class="w-6 h-6 rounded-md bg-gradient-to-tr from-primary to-secondary flex items-center justify-center text-white text-[13px] font-bold">M</div>
+      <span class="font-headline-sm text-[15px] text-primary font-bold">Medick</span>
+      <span class="text-outline">© 2025 Red de Salud Integral. Certificación HIPAA &amp; HL7 FHIR.</span>
+    </div>
+    <div class="flex items-center gap-6">
+      <a class="hover:text-primary transition-colors font-label-sm text-label-sm cursor-pointer" href="#">Términos Clínicos</a>
+      <a class="hover:text-primary transition-colors font-label-sm text-label-sm cursor-pointer" href="#">Seguridad del Paciente</a>
+      <a class="hover:text-primary transition-colors font-label-sm text-label-sm cursor-pointer" href="#">Soporte Hospitalario</a>
+    </div>
+  </div>
+</footer>

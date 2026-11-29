@@ -1,0 +1,799 @@
+<!-- Floating Notification Toast -->
+@if (notification()) {
+<div
+  class="fixed top-20 right-6 z-50 bg-primary text-white px-4 py-3 rounded-xl shadow-xl border border-secondary/30 flex items-center gap-3 animate-fade-in">
+  <span class="material-symbols-outlined text-secondary-fixed text-[20px]">info</span>
+  <span class="text-xs font-semibold">{{ notification() }}</span>
+  <button (click)="notification.set(null)" class="text-white/70 hover:text-white ml-2">
+    <span class="material-symbols-outlined text-[16px]">close</span>
+  </button>
+</div>
+}
+
+<!-- HEADER -->
+<header
+  class="fixed top-0 w-full z-40 bg-surface-container-lowest/90 backdrop-blur-md border-b border-surface-container-highest/60 shadow-[0_2px_16px_rgba(0,53,74,0.03)]">
+  <div class="h-16 w-full px-margin-desktop flex items-center justify-between gap-space-lg max-w-[1680px] mx-auto">
+    <div class="flex items-center gap-space-xl">
+      <div routerLink="/" class="flex items-center gap-space-sm shrink-0 cursor-pointer group">
+        <div
+          class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+          <span class="material-symbols-outlined text-[19px]">vital_signs</span>
+        </div>
+        <span class="font-headline-sm text-headline-sm text-primary font-bold tracking-tight">Medick<span
+            class="text-secondary">.</span></span>
+      </div>
+      <nav
+        class="hidden xl:flex items-center gap-1.5 p-1 bg-surface-container-low/70 rounded-xl border border-surface-container-high/50">
+        <a routerLink="/"
+          class="px-space-md py-1.5 text-on-surface-variant font-label-md text-label-md hover:text-primary transition-all duration-200 rounded-lg hover:scale-[1.02] cursor-pointer">Inicio</a>
+        <a routerLink="/agenda"
+          class="px-space-md py-1.5 text-on-surface-variant font-label-md text-label-md hover:text-primary transition-all duration-200 rounded-lg hover:scale-[1.02] cursor-pointer">Agenda</a>
+        <a routerLink="/dashboard" aria-current="page"
+          class="px-space-md py-1.5 bg-surface-container-lowest text-primary font-label-md font-bold rounded-lg shadow-sm text-label-md cursor-pointer">Dashboard
+          Médico</a>
+        <a routerLink="/historia-clinica"
+          class="px-space-md py-1.5 text-on-surface-variant font-label-md text-label-md hover:text-primary transition-all duration-200 rounded-lg hover:scale-[1.02] cursor-pointer">Historia
+          Clínica</a>
+      </nav>
+    </div>
+    <div class="flex items-center gap-space-md shrink-0">
+      <div class="relative hidden lg:flex items-center group">
+        <span
+          class="material-symbols-outlined absolute left-3 text-outline group-focus-within:text-secondary pointer-events-none text-[18px] transition-colors">search</span>
+        <input
+          class="w-64 h-9 pl-9 pr-space-md bg-surface-container-low/90 rounded-full font-body-sm text-body-sm text-on-surface placeholder:text-outline/70 border border-transparent focus:border-secondary-fixed-dim focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary/10 outline-none transition-all"
+          placeholder="Buscar paciente, DNI o HC..." type="text" />
+      </div>
+      <div
+        class="hidden sm:flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200/60 rounded-full shadow-sm">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-[10px]">En Guardia</span>
+      </div>
+      <button aria-label="Alertas médicas"
+        class="relative p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-xl transition-all duration-200 hover:scale-105 active:scale-95">
+        <span class="material-symbols-outlined text-[20px]">notifications</span>
+        <span
+          class="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full ring-2 ring-surface-container-lowest"></span>
+      </button>
+      <!-- Auth conditional button or user profile -->
+      @if (!authService.isLoggedIn()) {
+      <a routerLink="/login"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-primary hover:bg-primary-container text-white font-label-md text-xs font-bold rounded-xl transition-all duration-200 hover:scale-[1.03] shadow-xs cursor-pointer">
+        <span class="material-symbols-outlined text-[16px]">login</span>
+        <span>Iniciar Sesión</span>
+      </a>
+      } @else {
+      <div class="flex items-center gap-2 pl-space-sm border-l border-surface-container-highest/70">
+        <div routerLink="/login" class="flex items-center gap-2.5 cursor-pointer group"
+          title="Cambiar usuario o perfil">
+          <div class="relative">
+            <img alt="Profile"
+              class="w-8 h-8 rounded-full object-cover ring-2 ring-secondary-fixed/50 transition-transform duration-200 group-hover:scale-105"
+              [src]="authService.displayAvatar()" />
+            <span
+              class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-500 rounded-full border-2 border-surface-container-lowest"></span>
+          </div>
+          <div class="hidden xl:flex flex-col text-left">
+            <span class="font-label-md text-label-md text-on-surface font-bold leading-tight">{{
+              authService.displayName() }}</span>
+            <span class="font-label-sm text-label-sm text-secondary font-medium">{{ authService.displayRole() }}</span>
+          </div>
+        </div>
+        <button (click)="authService.logout()"
+          class="p-1.5 rounded-lg text-outline hover:text-error hover:bg-error-container/20 transition-all ml-1 cursor-pointer"
+          title="Cerrar Sesión">
+          <span class="material-symbols-outlined text-[17px]">logout</span>
+        </button>
+      </div>
+      }
+    </div>
+  </div>
+</header>
+
+<main class="w-full pt-16 bg-surface min-h-screen">
+    <!-- 1. Pantalla Bloqueada: Si el usuario NO ha iniciado sesión -->
+    @if (!authService.isLoggedIn()) {
+    <div class="w-full min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12 relative animate-fade-in">
+      <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-secondary-fixed/20 rounded-full blur-3xl pointer-events-none">
+      </div>
+      <div
+        class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary-fixed/20 rounded-full blur-3xl pointer-events-none">
+      </div>
+
+      <div
+        class="max-w-xl w-full bg-white/95 backdrop-blur-xl rounded-3xl border border-surface-container-highest/80 shadow-[0_20px_50px_rgba(0,53,74,0.08)] p-8 sm:p-12 text-center relative z-10 flex flex-col items-center">
+        <!-- Shield / Lock Icon -->
+        <div
+          class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-primary to-secondary text-white flex items-center justify-center shadow-lg shadow-primary/25 mb-6">
+          <span class="material-symbols-outlined text-[40px]">lock</span>
+        </div>
+
+        <!-- Pill Badge -->
+        <div
+          class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-secondary-fixed/30 text-secondary text-xs font-bold uppercase tracking-wider mb-3">
+          <span class="material-symbols-outlined text-[16px]">verified_user</span>
+          Módulo Clínico Protegido
+        </div>
+
+        <h2 class="font-headline-lg text-2xl sm:text-3xl font-extrabold text-primary tracking-tight mb-3">
+          Se requiere iniciar sesión
+        </h2>
+
+        <p class="text-sm text-on-surface-variant font-normal leading-relaxed max-w-md mb-8">
+          Por normativas de privacidad médica y protección de datos bajo certificación HIPAA, debes iniciar sesión como
+          profesional médico autorizado para acceder a la cola de pacientes, citas activas y monitorización.
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+          <a routerLink="/login"
+            class="w-full sm:w-auto h-12 px-8 rounded-2xl bg-gradient-to-r from-primary via-primary-container to-secondary hover:from-primary-container hover:to-secondary text-white font-label-md text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-secondary/25 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer">
+            <span class="material-symbols-outlined text-[20px]">login</span>
+            <span>Iniciar Sesión Médica</span>
+          </a>
+          <a routerLink="/"
+            class="w-full sm:w-auto h-12 px-6 rounded-2xl bg-surface-container-low hover:bg-surface-container text-primary font-label-md text-sm font-semibold flex items-center justify-center gap-2 border border-surface-container-highest/60 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]">home</span>
+            <span>Ir al Inicio</span>
+          </a>
+        </div>
+
+        <!-- Security Badges -->
+        <div
+          class="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-center gap-4 text-[11px] text-outline font-semibold">
+          <span class="flex items-center gap-1"><span
+              class="material-symbols-outlined text-[14px] text-secondary">lock</span> Cifrado 256-bit</span>
+          <span class="flex items-center gap-1"><span
+              class="material-symbols-outlined text-[14px] text-secondary">security</span> Cumplimiento HIPAA</span>
+          <span class="flex items-center gap-1"><span
+              class="material-symbols-outlined text-[14px] text-secondary">sync</span> Auditoría HL7 FHIR</span>
+        </div>
+      </div>
+    </div>
+    } @else {
+    <!-- 2. Dashboard Operativo Completo: Solo visible si el médico inició sesión -->
+    <div class="flex flex-col w-full animate-fade-in">
+      <div class="w-full px-margin-desktop py-6 flex flex-col gap-6 max-w-[1680px] mx-auto">
+        <!-- Top Compact Header & Active Mode Strip -->
+        <div
+          class="w-full bg-gradient-to-r from-surface-container-lowest via-white to-surface-container-lowest rounded-2xl p-5 border border-surface-container-highest/60 shadow-[0_4px_24px_rgba(0,53,74,0.03)] flex flex-col xl:flex-row xl:items-center justify-between gap-4 relative overflow-hidden">
+          <div
+            class="absolute -right-12 -top-12 w-48 h-48 bg-secondary-fixed/30 rounded-full blur-3xl pointer-events-none">
+          </div>
+          <div class="flex flex-col gap-1 z-10">
+            <div class="flex items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed/50 text-tertiary-container font-label-sm text-[11px] font-bold tracking-wide">
+                <span class="material-symbols-outlined text-[13px]">monitor_heart</span> Módulo Cardiovascular • EHR
+                v4.8
+              </span>
+              <span class="text-on-surface-variant font-label-sm text-[11px]">Cons. 304</span>
+            </div>
+            <div class="flex items-baseline gap-3 flex-wrap">
+              <h1 class="font-headline-lg text-headline-lg text-primary font-extrabold tracking-tight">{{
+                authService.welcomeGreeting() }}</h1>
+              @if (!authService.isLoggedIn()) {
+              <a routerLink="/login"
+                class="text-xs text-secondary hover:underline font-semibold flex items-center gap-1 cursor-pointer">
+                <span class="material-symbols-outlined text-[15px]">login</span> Iniciar sesión para personalizar
+                guardia
+              </a>
+              }
+              <span class="text-on-surface-variant font-body-sm text-body-sm flex items-center gap-1">
+                <span class="material-symbols-outlined text-[16px] text-outline">calendar_month</span> 24 Octubre 2025
+              </span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 z-10">
+            <div
+              class="flex items-center gap-1 bg-surface-container-low p-1 rounded-xl border border-surface-container-highest/40">
+              <button (click)="setMode('presencial')"
+                [class]="activeMode() === 'presencial' ? 'bg-surface-container-lowest text-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-primary'"
+                class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 hover:scale-[1.02] flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-[15px] text-secondary">person</span>
+                Presencial
+              </button>
+              <button (click)="setMode('telemedicina')"
+                [class]="activeMode() === 'telemedicina' ? 'bg-surface-container-lowest text-primary font-bold shadow-sm' : 'text-on-surface-variant hover:text-primary'"
+                class="px-3 py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 hover:scale-[1.02] flex items-center gap-1.5 cursor-pointer">
+                <span class="material-symbols-outlined text-[15px]">videocam</span>
+                Telemedicina
+              </button>
+            </div>
+            <button (click)="showToast('Nueva entrada médica iniciada')"
+              class="h-10 px-4 bg-gradient-to-r from-primary to-primary-container hover:from-primary-container hover:to-primary text-on-primary rounded-xl font-label-md text-label-md font-bold transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 flex items-center gap-2 cursor-pointer">
+              <span class="material-symbols-outlined text-[18px]">add_circle</span>
+              <span>Nueva Entrada</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Modern High-Tech Metrics Strip with Visual Accents & Hover Lift -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Metric 1: Citas -->
+          <div
+            class="group bg-surface-container-lowest rounded-2xl p-5 border border-surface-container-highest/60 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-start justify-between">
+              <div class="flex flex-col">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Citas de
+                  Hoy</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span class="font-headline-xl text-3xl font-extrabold text-primary tracking-tight">14</span>
+                  <span
+                    class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[13px]">check</span> 57%
+                  </span>
+                </div>
+              </div>
+              <div
+                class="w-11 h-11 rounded-xl bg-primary/5 text-primary flex items-center justify-center transition-colors group-hover:bg-primary group-hover:text-white">
+                <span class="material-symbols-outlined text-[22px]">calendar_today</span>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-surface-container/70 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-primary"></span>
+                <span class="font-bold text-primary">8</span> <span class="text-outline">comp</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-secondary"></span>
+                <span class="font-bold text-secondary">2</span> <span class="text-outline">espera</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-slate-300"></span>
+                <span class="font-bold text-outline">4</span> <span class="text-outline">pend</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Metric 2: Sala de espera -->
+          <div
+            class="group bg-surface-container-lowest rounded-2xl p-5 border border-surface-container-highest/60 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-start justify-between">
+              <div class="flex flex-col">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Sala de
+                  Espera</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span class="font-headline-xl text-3xl font-extrabold text-secondary tracking-tight">3</span>
+                  <span
+                    class="text-xs font-semibold text-secondary bg-secondary-fixed/40 px-2 py-0.5 rounded-md">Pacientes</span>
+                </div>
+              </div>
+              <div
+                class="w-11 h-11 rounded-xl bg-secondary-fixed/30 text-secondary flex items-center justify-center transition-colors group-hover:bg-secondary group-hover:text-white">
+                <span class="material-symbols-outlined text-[22px]">hourglass_top</span>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-surface-container/70 flex items-center justify-between text-xs">
+              <span class="text-outline flex items-center gap-1"><span
+                  class="material-symbols-outlined text-[14px] text-secondary">timer</span> Demora estimada</span>
+              <span class="font-bold text-primary px-2 py-0.5 bg-surface-container-low rounded-md">~12 min</span>
+            </div>
+          </div>
+
+          <!-- Metric 3: Labs pendientes -->
+          <div
+            class="group bg-surface-container-lowest rounded-2xl p-5 border border-surface-container-highest/60 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-start justify-between">
+              <div class="flex flex-col">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline font-bold">Estudios por
+                  Validar</span>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span class="font-headline-xl text-3xl font-extrabold text-primary tracking-tight">5</span>
+                  <span
+                    class="text-xs font-semibold text-primary bg-primary-fixed/50 px-2 py-0.5 rounded-md">Pendientes</span>
+                </div>
+              </div>
+              <div
+                class="w-11 h-11 rounded-xl bg-primary-fixed/40 text-primary flex items-center justify-center transition-colors group-hover:bg-primary group-hover:text-white">
+                <span class="material-symbols-outlined text-[22px]">biotech</span>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-surface-container/70 flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-surface-container-low text-primary text-[11px] font-bold">3
+                ECG</span>
+              <span class="px-2 py-0.5 rounded-md bg-surface-container-low text-primary text-[11px] font-bold">1 Eco
+                2D</span>
+              <span class="px-2 py-0.5 rounded-md bg-surface-container-low text-primary text-[11px] font-bold">1
+                Holter</span>
+            </div>
+          </div>
+
+          <!-- Metric 4: Alertas críticas -->
+          <div
+            class="group bg-gradient-to-br from-white to-error-container/20 rounded-2xl p-5 border border-error/20 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-start justify-between">
+              <div class="flex flex-col">
+                <span
+                  class="font-label-sm text-label-sm uppercase tracking-wider text-error font-bold flex items-center gap-1">
+                  Alertas STAT
+                </span>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span class="font-headline-xl text-3xl font-extrabold text-error tracking-tight">2</span>
+                  <span
+                    class="text-xs font-semibold text-error bg-error-container px-2 py-0.5 rounded-md animate-pulse">Críticas</span>
+                </div>
+              </div>
+              <div
+                class="w-11 h-11 rounded-xl bg-error-container text-error flex items-center justify-center transition-colors group-hover:bg-error group-hover:text-white shadow-sm">
+                <span class="material-symbols-outlined text-[22px]">warning</span>
+              </div>
+            </div>
+            <div
+              class="mt-4 pt-3 border-t border-error/10 flex items-center justify-between text-xs text-error font-semibold">
+              <span class="truncate">Troponina I • Cama 12</span>
+              <span
+                class="material-symbols-outlined text-[15px] shrink-0 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Operational Workspace: 62 / 38 Layout Split -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column: Patient Queue -->
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div
+              class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest/60 shadow-sm p-5 flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <h2 class="font-headline-md text-headline-md text-primary font-bold tracking-tight">Cola de Pacientes
+                  </h2>
+                  <span class="px-2.5 py-0.5 bg-primary/10 text-primary font-label-sm text-xs rounded-full font-bold">10
+                    Activos</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button (click)="showToast('Filtro por prioridad aplicado')"
+                    class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-primary rounded-xl font-label-sm text-label-sm font-bold flex items-center gap-1.5 transition-all duration-200 hover:scale-[1.02] cursor-pointer">
+                    <span class="material-symbols-outlined text-[16px]">filter_list</span>
+                    Filtrar
+                  </button>
+                  <button (click)="showToast('Cola de pacientes sincronizada')"
+                    class="p-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-primary rounded-xl transition-all duration-200 hover:scale-105 cursor-pointer"
+                    title="Actualizar lista">
+                    <span class="material-symbols-outlined text-[18px]">sync</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Queue List -->
+              <div class="flex flex-col gap-3">
+                <!-- Card 1: Ready in Waiting Room -->
+                <div
+                  class="group/card bg-gradient-to-br from-white via-surface-bright to-surface-container-low/40 rounded-2xl p-4 border-2 border-secondary/20 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col gap-3.5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="relative shrink-0">
+                        <img class="w-12 h-12 rounded-xl object-cover ring-2 ring-secondary/30 shadow-sm"
+                          alt="Carlos Mendoza Rivera"
+                          src="https://lh3.googleusercontent.com/aida-public/AB6AXuDN1z2xZDLmnwp2sBWSSuZAnthr8UdWkb0XBk2iYLWZy6UXHA6zhm7_JBuSTrRzJocgUVIbhSSSHNPC--hn0rEeacZhoIclAdF2FD_fUaDfGpPDwCYgSY6SpVdI_6-HvXa7de_vvboIfyM8xuMHkKkcX3BLa1qXRizkyqkKuTXqHYWvqPXMcltXomxTySxSfS-4xhGUGW66W9KNGvx9CTaQ45yjs1LjhsTSi5oxKIgy" />
+                        <span
+                          class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-secondary rounded-full border-2 border-white shadow-xs"></span>
+                      </div>
+                      <div class="flex flex-col">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h3 class="font-headline-sm text-[15px] text-primary font-bold">Carlos Mendoza Rivera</h3>
+                          <span class="text-xs text-outline font-medium">54a • HC #89201</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span
+                            class="inline-flex items-center gap-1 font-bold text-primary text-xs bg-primary-fixed/40 px-2 py-0.5 rounded-md">
+                            <span class="material-symbols-outlined text-[13px]">schedule</span> 10:30 AM
+                          </span>
+                          <span class="text-xs text-on-surface-variant font-medium">HTA • Control Holter 24h</span>
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      class="self-start sm:self-auto px-2.5 py-1 bg-secondary-fixed/50 text-tertiary-container rounded-full font-label-sm text-xs font-bold flex items-center gap-1.5 shadow-2xs">
+                      <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+                      En Sala de Espera (14m)
+                    </span>
+                  </div>
+                  <!-- Vital Signs Pill Chips -->
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div
+                      class="flex items-center justify-between p-2 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 shadow-2xs">
+                      <span class="text-outline text-[11px] font-semibold">PA</span>
+                      <span class="font-bold text-error">142/88</span>
+                    </div>
+                    <div
+                      class="flex items-center justify-between p-2 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 shadow-2xs">
+                      <span class="text-outline text-[11px] font-semibold">FC</span>
+                      <span class="font-bold text-primary">78 bpm</span>
+                    </div>
+                    <div
+                      class="flex items-center justify-between p-2 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 shadow-2xs">
+                      <span class="text-outline text-[11px] font-semibold">SpO2</span>
+                      <span class="font-bold text-emerald-600">98%</span>
+                    </div>
+                    <div
+                      class="flex items-center justify-between p-2 rounded-xl bg-surface-container-lowest border border-surface-container-high/60 shadow-2xs">
+                      <span class="text-outline text-[11px] font-semibold">Glucosa</span>
+                      <span class="font-bold text-primary">105 mg/dL</span>
+                    </div>
+                  </div>
+                  <!-- Compact High-Tech Actions -->
+                  <div class="flex items-center justify-between pt-1 flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <button routerLink="/historia-clinica"
+                        class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-primary rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.02] flex items-center gap-1 cursor-pointer">
+                        <span class="material-symbols-outlined text-[15px]">folder_shared</span> Expediente
+                      </button>
+                      <button (click)="llamarPaciente('Carlos Mendoza Rivera')"
+                        class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-primary rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.02] flex items-center gap-1 cursor-pointer">
+                        <span class="material-symbols-outlined text-[15px]">volume_up</span> Llamar
+                      </button>
+                    </div>
+                    <button (click)="iniciarConsulta('Carlos Mendoza Rivera')"
+                      class="px-4 py-1.5 bg-gradient-to-r from-primary via-primary-container to-secondary hover:from-primary-container hover:to-primary text-white rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] shadow-md shadow-primary/25 hover:shadow-lg hover:shadow-secondary/20 flex items-center gap-1.5 cursor-pointer">
+                      <span class="material-symbols-outlined text-[16px]">play_arrow</span>
+                      Iniciar Consulta
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Card 2: Next in Line -->
+                <div
+                  class="group/card bg-surface-container-lowest rounded-2xl p-4 border border-surface-container-highest/60 hover:border-primary/20 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col gap-3">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-12 h-12 rounded-xl bg-primary-fixed/60 text-primary font-bold text-sm flex items-center justify-center shrink-0 shadow-2xs">
+                        MV
+                      </div>
+                      <div class="flex flex-col">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h3 class="font-headline-sm text-[15px] text-primary font-bold">Mariana Valenzuela S.</h3>
+                          <span class="text-xs text-outline font-medium">42a • HC #91450</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span
+                            class="inline-flex items-center gap-1 font-bold text-primary text-xs bg-surface-container px-2 py-0.5 rounded-md">
+                            <span class="material-symbols-outlined text-[13px]">schedule</span> 11:00 AM
+                          </span>
+                          <span class="text-xs text-on-surface-variant font-medium">Preoperatorio Laparoscópico</span>
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      class="self-start sm:self-auto px-2.5 py-1 bg-surface-container-high text-primary rounded-full font-label-sm text-xs font-bold flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                      Triaje OK (En 20m)
+                    </span>
+                  </div>
+                  <!-- Vitals chips -->
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low/70">
+                      <span class="text-outline text-[11px] font-semibold">PA</span>
+                      <span class="font-bold text-primary">118/74</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low/70">
+                      <span class="text-outline text-[11px] font-semibold">FC</span>
+                      <span class="font-bold text-primary">66 bpm</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low/70">
+                      <span class="text-outline text-[11px] font-semibold">SpO2</span>
+                      <span class="font-bold text-emerald-600">99%</span>
+                    </div>
+                    <div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low/70">
+                      <span class="text-outline text-[11px] font-semibold">ECG</span>
+                      <span class="font-bold text-secondary">Sinusal</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-end gap-2 pt-0.5">
+                    <button routerLink="/historia-clinica"
+                      class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-primary rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.02] flex items-center gap-1 cursor-pointer">
+                      <span class="material-symbols-outlined text-[15px]">folder_shared</span> Expediente
+                    </button>
+                    <button (click)="llamarPaciente('Mariana Valenzuela S.')"
+                      class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-primary rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.02] flex items-center gap-1 cursor-pointer">
+                      <span class="material-symbols-outlined text-[15px]">volume_up</span> Llamar
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Card 3: Upcoming -->
+                <div
+                  class="bg-surface-container-lowest rounded-2xl p-4 border border-surface-container-highest/60 hover:border-primary/20 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col gap-3">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <img class="w-12 h-12 rounded-xl object-cover shrink-0 shadow-2xs"
+                        alt="Beatriz Morales de la Torre"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAftmbumof0Z5fOCpTDG750RSku-U6qBxo4LwqxYK7DtStM5j5X7rCVeGrJ7JYUnZaLetqhjiCUqtpgM5mmtTDT3L2Ke1q59rUE33uh8ZmSMst9YRUikz6ncJVtoL0xwx5Pgc52wzjrueR3rzhasl70cSCXTGK_sn4bj8fVL_4dxS0xcwpfZSdrNl8V2DWcN5piVj7-qajRFGr9gxR9BDlL3ixF7iiiOr4DWAeC77vp" />
+                      <div class="flex flex-col">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h3 class="font-headline-sm text-[15px] text-primary font-bold">Beatriz Morales de la Torre
+                          </h3>
+                          <span class="text-xs text-outline font-medium">69a • HC #77312</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span
+                            class="inline-flex items-center gap-1 font-bold text-on-surface-variant text-xs bg-surface-container-low px-2 py-0.5 rounded-md">
+                            <span class="material-symbols-outlined text-[13px]">schedule</span> 11:30 AM
+                          </span>
+                          <span class="text-xs text-on-surface-variant font-medium">Insuf. Cardíaca • Ajuste
+                            Diurético</span>
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      class="self-start sm:self-auto px-2.5 py-1 bg-surface-container text-outline rounded-full font-label-sm text-xs font-bold">
+                      Por Llegar
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between pt-1 text-xs">
+                    <span class="text-outline flex items-center gap-1"><span
+                        class="material-symbols-outlined text-[14px]">history</span> Último control: 18 Sep 2025</span>
+                    <button routerLink="/historia-clinica"
+                      class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-primary rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.02] flex items-center gap-1 cursor-pointer">
+                      <span class="material-symbols-outlined text-[15px]">folder_shared</span> Historial
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Card 4: Follow-up -->
+                <div
+                  class="bg-surface-container-lowest rounded-2xl p-4 border border-surface-container-highest/60 opacity-90 hover:opacity-100 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col gap-3">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div
+                        class="w-12 h-12 rounded-xl bg-surface-container text-primary font-bold text-sm flex items-center justify-center shrink-0">
+                        JR
+                      </div>
+                      <div class="flex flex-col">
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <h3 class="font-headline-sm text-[15px] text-primary font-bold">Jorge Restrepo Vega</h3>
+                          <span class="text-xs text-outline font-medium">61a • HC #84902</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span
+                            class="inline-flex items-center gap-1 font-bold text-on-surface-variant text-xs bg-surface-container-low px-2 py-0.5 rounded-md">
+                            <span class="material-symbols-outlined text-[13px]">schedule</span> 12:15 PM
+                          </span>
+                          <span class="text-xs text-on-surface-variant font-medium">Post-Stent Coronario</span>
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      class="self-start sm:self-auto px-2.5 py-1 bg-surface-container text-outline rounded-full font-label-sm text-xs font-bold">
+                      Programada
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between pt-1 text-xs">
+                    <span
+                      class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md font-semibold flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[13px]">attachment</span> Perfil lipídico adjunto
+                    </span>
+                    <button routerLink="/historia-clinica"
+                      class="px-3 py-1.5 bg-surface-container-low hover:bg-surface-container text-primary rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.02] flex items-center gap-1 cursor-pointer">
+                      <span class="material-symbols-outlined text-[15px]">folder_shared</span> Detalles
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: High-Impact Alerts, Actions, Chart & Protocol -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <!-- High-Contrast Glass Alert Box -->
+            <div
+              class="bg-gradient-to-br from-white via-surface-container-lowest to-error-container/10 rounded-2xl border border-error/30 shadow-md p-5 flex flex-col gap-3.5 relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="p-1.5 rounded-lg bg-error-container text-error flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]">notification_important</span>
+                  </span>
+                  <h2 class="font-headline-sm text-headline-sm text-primary font-bold">Alertas Críticas</h2>
+                </div>
+                <span
+                  class="px-2.5 py-0.5 bg-error text-white rounded-full font-label-sm text-[11px] font-extrabold tracking-wider animate-pulse">STAT</span>
+              </div>
+              <!-- Critical Item 1 -->
+              <div class="p-3.5 rounded-xl bg-error-container/30 border border-error/20 flex flex-col gap-2.5">
+                <div class="flex items-start justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-error shrink-0"></span>
+                    <span class="text-xs font-extrabold text-error">Troponina I Ultrasensible</span>
+                  </div>
+                  <span class="text-[11px] text-outline font-semibold">8 min</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs bg-white/70 p-2 rounded-lg">
+                  <span class="font-bold text-primary truncate">Ruiz Alberto (71a) • UCI Cama 12</span>
+                  <span class="text-error font-extrabold text-sm ml-2">0.82 ng/mL</span>
+                </div>
+                <div class="flex items-center gap-2 pt-0.5">
+                  <button (click)="showToast('Visualizando ECG 12 derivaciones de Ruiz Alberto')"
+                    class="flex-1 py-1.5 bg-error hover:bg-error/90 text-white rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.02] shadow-sm flex items-center justify-center gap-1 cursor-pointer">
+                    <span class="material-symbols-outlined text-[15px]">ecg</span>
+                    Revisar ECG
+                  </button>
+                  <button (click)="showToast('Marcando intercomunicador directo UCI...')"
+                    class="px-3 py-1.5 bg-white hover:bg-surface-container text-primary border border-error/20 rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.02] cursor-pointer">
+                    Llamar UCI
+                  </button>
+                </div>
+              </div>
+              <!-- Critical Item 2 -->
+              <div
+                class="p-3.5 rounded-xl bg-surface-container-low/70 border border-surface-container-highest/60 flex flex-col gap-2">
+                <div class="flex items-start justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-secondary shrink-0"></span>
+                    <span class="text-xs font-bold text-primary">Holter 24h por Validar</span>
+                  </div>
+                  <span class="text-[11px] text-outline font-medium">25 min</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-on-surface-variant font-medium">Carlos Mendoza (Extrasístoles aisladas)</span>
+                  <button (click)="showToast('Estudio Holter de Carlos Mendoza firmado con éxito')"
+                    class="px-3 py-1 bg-primary text-white rounded-lg text-xs font-bold transition-all duration-200 hover:scale-[1.02] cursor-pointer">
+                    Firmar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sleek Fast Clinical Actions -->
+            <div
+              class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest/60 shadow-sm p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-headline-sm text-headline-sm text-primary font-bold">Acciones Rápidas</h2>
+                <span class="material-symbols-outlined text-secondary text-[20px]">bolt</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                <button (click)="abrirAccionRapida('Receta Digital')"
+                  class="flex flex-col items-center justify-center p-3 bg-surface-container-low/60 hover:bg-primary hover:text-white rounded-xl transition-all duration-200 hover:scale-[1.04] active:scale-[0.98] group text-center border border-surface-container-high/40 hover:border-transparent shadow-2xs hover:shadow-md cursor-pointer">
+                  <div
+                    class="w-9 h-9 rounded-lg bg-white group-hover:bg-white/20 text-primary group-hover:text-white flex items-center justify-center mb-1.5 shadow-2xs transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">prescriptions</span>
+                  </div>
+                  <span class="text-xs font-bold leading-tight">Receta</span>
+                  <span class="text-[10px] text-outline group-hover:text-white/80 mt-0.5">Digital</span>
+                </button>
+                <button (click)="abrirAccionRapida('Interconsulta')"
+                  class="flex flex-col items-center justify-center p-3 bg-surface-container-low/60 hover:bg-secondary hover:text-white rounded-xl transition-all duration-200 hover:scale-[1.04] active:scale-[0.98] group text-center border border-surface-container-high/40 hover:border-transparent shadow-2xs hover:shadow-md cursor-pointer">
+                  <div
+                    class="w-9 h-9 rounded-lg bg-white group-hover:bg-white/20 text-secondary group-hover:text-white flex items-center justify-center mb-1.5 shadow-2xs transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+                  </div>
+                  <span class="text-xs font-bold leading-tight">Interconsulta</span>
+                  <span class="text-[10px] text-outline group-hover:text-white/80 mt-0.5">Especialidad</span>
+                </button>
+                <button (click)="abrirAccionRapida('Certificado')"
+                  class="flex flex-col items-center justify-center p-3 bg-surface-container-low/60 hover:bg-primary-container hover:text-white rounded-xl transition-all duration-200 hover:scale-[1.04] active:scale-[0.98] group text-center border border-surface-container-high/40 hover:border-transparent shadow-2xs hover:shadow-md cursor-pointer">
+                  <div
+                    class="w-9 h-9 rounded-lg bg-white group-hover:bg-white/20 text-primary group-hover:text-white flex items-center justify-center mb-1.5 shadow-2xs transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">health_and_safety</span>
+                  </div>
+                  <span class="text-xs font-bold leading-tight">Certificado</span>
+                  <span class="text-[10px] text-outline group-hover:text-white/80 mt-0.5">Reposo</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Weekly Stats Chart -->
+            <div
+              class="bg-surface-container-lowest rounded-2xl border border-surface-container-highest/60 shadow-sm p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-headline-sm text-headline-sm text-primary font-bold">Rendimiento Semanal</h2>
+                  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">92%</span>
+                </div>
+                <span class="text-xs text-outline font-semibold">Sem 43</span>
+              </div>
+              <div class="w-full flex flex-col gap-2 pt-2">
+                <div class="h-32 w-full flex items-end justify-between gap-2.5 px-2">
+                  <!-- Lun -->
+                  <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer">
+                    <span
+                      class="text-[11px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">15</span>
+                    <div
+                      class="w-full max-w-[24px] bg-primary/80 rounded-t-md transition-all group-hover:bg-primary duration-200"
+                      style="height: 75%;"></div>
+                    <span class="text-[11px] font-semibold text-outline">L</span>
+                  </div>
+                  <!-- Mar -->
+                  <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer">
+                    <span
+                      class="text-[11px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">18</span>
+                    <div
+                      class="w-full max-w-[24px] bg-primary/80 rounded-t-md transition-all group-hover:bg-primary duration-200"
+                      style="height: 90%;"></div>
+                    <span class="text-[11px] font-semibold text-outline">M</span>
+                  </div>
+                  <!-- Mie -->
+                  <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer">
+                    <span
+                      class="text-[11px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-opacity">20</span>
+                    <div
+                      class="w-full max-w-[24px] bg-primary rounded-t-md transition-all group-hover:bg-primary-container duration-200"
+                      style="height: 100%;"></div>
+                    <span class="text-[11px] font-semibold text-outline">X</span>
+                  </div>
+                  <!-- Jue (Hoy) -->
+                  <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer">
+                    <span class="text-[11px] font-extrabold text-secondary">14</span>
+                    <div
+                      class="w-full max-w-[24px] bg-gradient-to-t from-secondary to-secondary-fixed-dim rounded-t-md shadow-sm transition-all duration-200"
+                      style="height: 70%;"></div>
+                    <span class="text-[11px] font-bold text-secondary">J</span>
+                  </div>
+                  <!-- Vie -->
+                  <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer">
+                    <span
+                      class="text-[11px] font-bold text-outline opacity-0 group-hover:opacity-100 transition-opacity">12</span>
+                    <div
+                      class="w-full max-w-[24px] bg-surface-container-highest rounded-t-md transition-all group-hover:bg-primary/30 duration-200"
+                      style="height: 60%;"></div>
+                    <span class="text-[11px] font-semibold text-outline">V</span>
+                  </div>
+                  <!-- Sab -->
+                  <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer">
+                    <span
+                      class="text-[11px] font-bold text-outline opacity-0 group-hover:opacity-100 transition-opacity">6</span>
+                    <div
+                      class="w-full max-w-[24px] bg-surface-container-highest rounded-t-md transition-all group-hover:bg-primary/30 duration-200"
+                      style="height: 30%;"></div>
+                    <span class="text-[11px] font-semibold text-outline">S</span>
+                  </div>
+                </div>
+                <div
+                  class="flex items-center justify-between pt-2 border-t border-surface-container/70 text-[11px] text-outline font-medium">
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-primary"></span> 53
+                    realizadas</span>
+                  <span class="flex items-center gap-1"><span class="w-2 h-2 rounded bg-secondary"></span> Hoy
+                    activo</span>
+                  <span class="flex items-center gap-1"><span
+                      class="w-2 h-2 rounded bg-surface-container-highest"></span> Programadas</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sleek Protocol Quick Access -->
+            <div
+              class="bg-gradient-to-r from-surface-container-low to-surface-container-lowest rounded-2xl p-4 border border-surface-container-highest/60 flex items-center justify-between gap-3 shadow-2xs">
+              <div class="flex items-center gap-3">
+                <div
+                  class="w-9 h-9 rounded-xl bg-secondary-fixed/50 text-secondary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[19px]">menu_book</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="text-xs font-bold text-primary">Guías ESC/AHA 2025</span>
+                  <span class="text-[11px] text-outline">HTA &amp; Síndrome Coronario</span>
+                </div>
+              </div>
+              <button (click)="showToast('Abriendo Guía Clínica ESC/AHA 2025 en PDF...')"
+                class="px-3 py-1.5 bg-surface-container-lowest hover:bg-white text-primary border border-surface-container-high/60 rounded-xl text-xs font-bold transition-all duration-200 hover:scale-[1.03] shadow-2xs cursor-pointer">
+                Consultar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    }
+</main>
+
+<!-- FOOTER -->
+<footer class="w-full bg-surface-container-lowest border-t border-surface-container-highest/60 py-6 mt-8">
+  <div
+    class="w-full px-margin-desktop flex flex-col md:flex-row items-center justify-between gap-space-md text-on-surface-variant font-body-sm text-body-sm max-w-[1680px] mx-auto">
+    <div class="flex items-center gap-2">
+      <div class="w-5 h-5 rounded bg-primary text-white flex items-center justify-center text-[12px]">
+        <span class="material-symbols-outlined text-[14px]">vital_signs</span>
+      </div>
+      <span class="font-label-md text-label-md text-primary font-bold">Medick</span>
+      <span class="text-outline text-xs">© 2025 Red de Salud Integral. Certificación HIPAA &amp; HL7 FHIR.</span>
+    </div>
+    <div class="flex items-center gap-5 text-xs text-outline">
+      <a class="hover:text-primary transition-colors font-medium cursor-pointer" href="#">Términos Clínicos</a>
+      <a class="hover:text-primary transition-colors font-medium cursor-pointer" href="#">Seguridad</a>
+      <a class="hover:text-primary transition-colors font-medium cursor-pointer" href="#">Soporte</a>
+    </div>
+  </div>
+</footer>
