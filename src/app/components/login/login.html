@@ -76,16 +76,30 @@
       <!-- Right Column: Login Form (7 Cols) -->
       <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-between">
         <div>
-          <div class="flex items-center justify-between mb-5">
+          <div class="flex items-center justify-between mb-4">
             <div>
-              <h3 class="font-headline-md text-2xl text-primary font-extrabold tracking-tight">Iniciar Sesión</h3>
-              <p class="text-xs text-on-surface-variant mt-1">Ingresa tus datos para ingresar a tu estación médica.</p>
+              <h3 class="font-headline-md text-2xl text-primary font-extrabold tracking-tight">
+                {{ authMode() === 'register' ? 'Crear Cuenta Médica' : 'Iniciar Sesión' }}
+              </h3>
+              <p class="text-xs text-on-surface-variant mt-1">
+                {{ authMode() === 'register' ? 'Registra tu perfil médico en Supabase.' : 'Ingresa tus credenciales para entrar a tu estación médica.' }}
+              </p>
             </div>
             <!-- Reactive Avatar Preview -->
             <div class="relative group" title="Avatar asignado según género">
               <img [src]="genero() === 'masculino' ? '/assets/doctor-male.svg' : '/assets/doctor-female.svg'" class="w-14 h-14 rounded-2xl ring-2 ring-secondary/30 ring-offset-2 shadow-sm transition-transform duration-200 group-hover:scale-105" alt="Avatar Médico" />
               <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white shadow-xs"></span>
             </div>
+          </div>
+
+          <!-- Auth Mode Switcher -->
+          <div class="mb-4 p-1 rounded-xl bg-surface-container-low/80 border border-surface-container-highest/60 grid grid-cols-2 gap-1">
+            <button type="button" (click)="setAuthMode('login')" [class]="authMode() === 'login' ? 'bg-white text-primary shadow-xs' : 'text-on-surface-variant hover:text-primary'" class="py-2 rounded-lg text-xs font-bold transition-all cursor-pointer">
+              Iniciar Sesión
+            </button>
+            <button type="button" (click)="setAuthMode('register')" [class]="authMode() === 'register' ? 'bg-white text-primary shadow-xs' : 'text-on-surface-variant hover:text-primary'" class="py-2 rounded-lg text-xs font-bold transition-all cursor-pointer">
+              Crear Cuenta
+            </button>
           </div>
 
           <!-- Quick Fill Suggestions -->
@@ -112,6 +126,14 @@
             <div class="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2 animate-fade-in">
               <span class="material-symbols-outlined text-[18px]">error</span>
               <span>{{ errorMessage() }}</span>
+            </div>
+          }
+
+          <!-- Success Alert -->
+          @if (successMessage()) {
+            <div class="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-2 animate-fade-in">
+              <span class="material-symbols-outlined text-[18px]">check_circle</span>
+              <span>{{ successMessage() }}</span>
             </div>
           }
 
@@ -191,7 +213,7 @@
               </div>
               <div class="relative flex items-center">
                 <span class="material-symbols-outlined absolute left-3.5 text-secondary text-[20px] pointer-events-none">lock</span>
-                <input [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" class="w-full h-11 pl-11 pr-3.5 bg-surface-container-low/60 hover:bg-surface-container-low focus:bg-white border border-surface-container-highest/80 rounded-xl text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-secondary/20 transition-all" placeholder="••••••••••••" type="password" required/>
+                <input [ngModel]="password()" (ngModelChange)="password.set($event)" name="password" class="w-full h-11 pl-11 pr-3.5 bg-surface-container-low/60 hover:bg-surface-container-low focus:bg-white border border-surface-container-highest/80 rounded-xl text-sm font-semibold text-primary focus:outline-none focus:ring-2 focus:ring-secondary/20 transition-all" placeholder="Mínimo 6 caracteres" type="password" required/>
               </div>
             </div>
 
@@ -208,10 +230,10 @@
             <button type="submit" [disabled]="isLoading()" class="w-full h-12 mt-1 rounded-2xl bg-gradient-to-r from-primary via-primary-container to-secondary hover:from-primary-container hover:to-secondary text-white font-label-md text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-secondary/25 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] cursor-pointer disabled:opacity-75">
               @if (isLoading()) {
                 <span class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                <span>Iniciando guardia médica...</span>
+                <span>{{ authMode() === 'register' ? 'Creando cuenta médica...' : 'Iniciando guardia médica...' }}</span>
               } @else {
-                <span class="material-symbols-outlined text-[20px]">login</span>
-                <span>Ingresar como {{ genero() === 'masculino' ? 'Dr.' : 'Dra.' }} {{ nombre() }}</span>
+                <span class="material-symbols-outlined text-[20px]">{{ authMode() === 'register' ? 'person_add' : 'login' }}</span>
+                <span>{{ authMode() === 'register' ? 'Registrar a' : 'Ingresar como' }} {{ genero() === 'masculino' ? 'Dr.' : 'Dra.' }} {{ nombre() }}</span>
               }
             </button>
           </form>
